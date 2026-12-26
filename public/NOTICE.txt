@@ -1,57 +1,25 @@
-NVX 中文站 · 非官方中文文档站点
-================================
+NVX
+https://nvx.ndjp.net/
 
-本项目与 Microsoft Corporation 无隶属关系，也不代表 Microsoft 的官方立场。
-站点中的产品名称、命令与文档摘要均来自 microsoft/nvx 仓库；如有出入，以仓库原文为准。
+NVX 是一个超轻量微虚拟机沙箱，用硬件强制隔离运行不受信任的 Linux 工作负载。
+它由 MSR Systems Research Group 与 Azure Research - Systems 联合开发，基于 Nanvix 的研究成果，
+构建在 OpenVMM 之上。
 
-内容来源
---------
+原文与源代码：https://github.com/microsoft/nvx
+许可证：MIT License
 
-https://github.com/microsoft/nvx
+本软件包含或链接以下第三方组件：
 
-中文翻译范围
-------------
+- OpenVMM（Microsoft），MIT License。
+- Linux 内核，GPL-2.0-only；对应源码随发布包提供，或按 GPL 要求单独提供。
+- Alpine Linux 软件包，各自保留其许可证。
+- Ubuntu 软件包，各自保留其许可证。
+- Azure Linux 软件包，各自保留其许可证。
+- Rust 标准库及依赖 crate，各自保留其许可证；完整列表见 THIRD_PARTY_NOTICES.md。
 
-本站的中文文档翻译自 microsoft/nvx 仓库 dev 分支，包含：
+字体：
 
-- doc/ 目录下的 16 篇主文档（setup、build、run、benchmarks、usage、
-  project-structure、ci、adversarial-testing、distribution、contribute、
-  openvmm-upstream-roadmap、guests/ 下的两篇客户机文档）
-- doc/design/ 目录下的 31 篇架构章节
-- aci_edge_sandboxes/README.md 与 nvx-rs/README.md
-- scripts/setup/README.md 与 SECURITY.md
+- Newsreader，SIL Open Font License 1.1。
+- JetBrains Mono，SIL Open Font License 1.1。
 
-译文保留原有的命令、选项、代码、路径与 API 名称，仅翻译说明性文字。
-如译文与上游原文存在出入，以上游仓库为准。
-
-MIT License
-
-Copyright (c) Microsoft Corporation.
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-字体
-----
-
-Syne 与 Familjen Grotesk 通过 Fontsource 自托管，遵循 SIL Open Font License 1.1。
-
-- https://fontsource.org/fonts/syne
-- https://fontsource.org/fonts/familjen-grotesk
-
-中文文本使用访问者操作系统自带的 CJK 字体，不下载网页中文字体。
+页面中的模块图由 cargo-modules 与 Graphviz 生成，随本软件以 MIT License 分发。

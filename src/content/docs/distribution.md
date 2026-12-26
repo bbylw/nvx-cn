@@ -1,63 +1,60 @@
 ---
-title: 打包与源码交付
-description: 打包、归档并分发 NVX 的二进制包与源码包。
+title: 打包与交付
+description: 生成 NVX 二进制包、源码包与确定性归档，并满足许可证义务。
 group: dev
-order: 5
-source: doc/distribution.md
+order: 7
 ---
 
-`package` 从构建好的 OpenVMM 二进制、`nvx-rs` 可执行文件和客户机产物暂存一个发布目录，默认为 `dist/<version>`。[构建](/docs/build/)列出了它所需的产物和来源信息以及二进制发布布局。每个软件包要么仅含二进制，要么包含源码，你必须二选一。
+`package` 从构建好的 OpenVMM、`nvx` 可执行文件与客户机产物暂存发布目录，默认 `dist/<version>`。每个包要么是 binary-only，要么是 source-inclusive，必须明确选择。
 
-每个软件包都会附带 `nvx-rs` 的发布构建，即 `nvx.py` 运行的 Rust 命令行接口（[命令行参考](/docs/usage/)）：Linux 软件包中为 `bin/nvx-rs`，一个静态的 `x86_64-unknown-linux-musl` 可执行文件；Windows 软件包中为 `bin/nvx-rs.exe`，一个带静态 C 运行时的 `x86_64-pc-windows-msvc` 可执行文件。`provenance/nvx-rs.provenance.json` 将其与构建它的 `nvx-rs` 源码摘要、Rust 发布版、目标和 `cli` 特性绑定，打包后的 `SOURCE-MANIFEST.json` 在其 `nvx_rs` 部分记录相同信息以及该可执行文件的 SHA-256。`package` 要求 `nvx-rs/target/release/nvx-rs[.exe]` 及其来源信息位于 `build/`，后者必须将其描述为检出源码的此类构建；见 [`record-nvx-rs-provenance`](/docs/usage/)。
+每个包都包含 `nvx` 的发布构建：Linux 包中的 `bin/nvx` 是静态 `x86_64-unknown-linux-musl`，Windows 包中的 `bin/nvx.exe` 是带静态 C 运行时的 `x86_64-pc-windows-msvc`。`provenance/nvx.provenance.json` 把它绑定到 `nvx` 源码摘要、Rust 版本、目标与 `cli` feature；`SOURCE-MANIFEST.json` 的 `nvx` 节记录同样的信息与可执行文件 SHA-256。`package` 要求 `nvx/target/release/nvx[.exe]` 与 `build/` 中的来源信息，且来源信息必须表明它由当前检出的源码构建。
 
-## 仅二进制软件包
-
-暂存一个二进制发布版和 SHA-256 清单：
+## Binary-only 包
 
 ```bash
 python3 scripts/nvx.py package --binary-only
 ```
 
-仅二进制模式需要明确确认，因为匹配的 Linux、Alpine、Ubuntu 和 Azure Linux 源码必须单独发布。
+binary-only 需要显式确认，因为对应的 Linux、Alpine、Ubuntu 与 Azure Linux 源码必须单独发布。
 
-## 包含源码的软件包
+## Source-inclusive 包
 
-首先物化发布源码：
+先实体化发布源码：
 
 ```bash
 python3 scripts/nvx.py collect-sources
 ```
 
-`collect-sources` 读取已构建客户机产物的软件包清单，因此先运行 `build-guest --guest all`。它需要内核、Alpine 和 Ubuntu 产物，但不需要 Azure Linux 产物。它还需要带 Linux 引擎的 Docker（在 Alpine 容器中获取并验证 Alpine 上游源码，并构建 Linux 源码归档），以及 `gpgv`（验证 Ubuntu 源码索引）。
+`collect-sources` 读取已构建客户机产物的包清单，因此先运行 `build-guest --guest all`。它需要内核、Alpine 与 Ubuntu 产物，不需要 Azure Linux 产物；还需要带 Linux engine 的 Docker（在 Alpine 容器中抓取并校验 Alpine 发行版源码、构建 Linux 源码归档）与 `gpgv`（认证 Ubuntu 源码索引）。
 
-这会在 `build/sources/linux` 下生成打过补丁的 Linux 对应源码归档，在 `build/sources/alpine` 下生成精确的 Alpine 配方/上游源码，在 `build/sources/ubuntu` 下生成精确的 Ubuntu `.dsc` 及引用的源码成员。然后使用四个独立的源码产物暂存二进制发布版：
+它会生成：
+
+- `build/sources/linux`：打过补丁的 Linux 对应源码归档；
+- `build/sources/alpine`：精确的 Alpine recipe 与发行版源码；
+- `build/sources/ubuntu`：精确的 `.dsc` 与引用源码成员。
+
+然后暂存包含四个源码产物的包：
 
 ```bash
 python3 scripts/nvx.py package --include-source
 ```
 
-发布版包含：
-
 ```text
 source/nvx-project-source-0.1.0.tar.gz
-source/nvx-linux-source-6.18.38.tar.gz
+source/nvx-linux-source-7.3.7.tar.gz
 source/nvx-alpine-source-0.1.0.tar.gz
 source/nvx-ubuntu-source-0.1.0.tar.gz
 ```
 
-`collect-sources` 不收集 Azure Linux 对应源码，因此 `--include-source` 会从暂存发布版和打包后的 `SOURCE-MANIFEST.json` 中省略 `initramfs-azurelinux.cpio.gz` 及其软件包清单。在 Azure Linux 对应源码单独发布期间，只能从仅二进制软件包分发 Azure Linux 客户机。
+`collect-sources` 不收集 Azure Linux 对应源码，因此 `--include-source` 会从暂存包与 `SOURCE-MANIFEST.json` 中省略 `initramfs-azurelinux.cpio.gz` 及其包清单。Azure Linux 客户机只从 binary-only 包分发，对应源码另行发布。
 
-Linux 是 GPL-2.0-only，因此 `vmlinux` 的分发者必须提供其完整的对应源码。Alpine 软件包保留其各自的许可证。收集器使用嵌入每个已安装 APK 中的精确 aports 提交，并运行 `abuild fetch` 和 `abuild verify`。其清单列出可执行配方文件，Alpine 源码归档从该列表获取其文件模式，而不是从收集宿主获取，因为后者可能不存储这些模式。
+Linux 是 GPL-2.0-only，分发 `vmlinux` 必须提供完整对应源码。Alpine 包保留各自许可证；收集器使用每个已安装 APK 中嵌入的精确 aports commit，运行 `abuild fetch` 与 `abuild verify`。Ubuntu 收集器对两个清单中的精确 source package 名/版本去重，从 Canonical archive 下载 `.dsc` 与源码成员，通过签名 `InRelease` 与固定 Ubuntu archive keyring 校验每个源码索引，再校验索引中的 SHA-256。已离开 live suite 的精确版本通过 Launchpad 发布历史定位，并从签名的历史 `snapshot.ubuntu.com` 索引解析；绝不替换成更新的源码版本。
 
-Ubuntu 产物使用 Ubuntu 用户态与 NVX 内核。收集器从两个 Ubuntu 清单中去重精确的源码包名/版本对，从 Canonical 的归档下载匹配的 `.dsc` 和源码成员，通过其签名的 `InRelease` 文件和固定的 Ubuntu 归档密钥环验证每个源码索引，然后在打包前验证索引中的 SHA-256 元数据。源码收集和发布暂存还要求每个 Ubuntu 产物与其伴随清单中嵌入的产物名称和 SHA-256 匹配。已离开活动套件索引的精确版本通过 Canonical 的 Launchpad 发布历史定位，并从签名的历史 `snapshot.ubuntu.com` 索引解析。签名的发布元数据、密钥环和原始 Launchpad 响应连同其 URL 和 SHA-256 摘要一并保留。绝不替换为更新的源码版本。
-
-OpenVMM 采用 MIT 许可：保留其声明，但其源码不必仅因与 Linux 聚合而发布。见 `THIRD_PARTY_NOTICES.md`。
-
-`nvx-rs` 可执行文件是 MIT 许可的 NVX 代码，静态链接 Rust 标准库和宽松许可的 crate，在 Linux 上链接 musl 和 LLVM 的 `libunwind`，在 Windows 上链接 Microsoft C 运行时。`THIRD_PARTY_NOTICES.md` 列出每一项及其许可证；`nvx-rs/Cargo.lock` 通过校验和固定每个 crate。
+OpenVMM 是 MIT 许可：保留 notice，但仅因与 Linux 聚合并不要求发布其源码。`THIRD_PARTY_NOTICES.md` 列出每个第三方 crate 与运行时及其许可证。
 
 ## 发布归档
 
-将一个暂存发布目录转换为一个确定性归档：
+把暂存目录变成确定性归档：
 
 ```bash
 python3 scripts/nvx.py archive-release \
@@ -65,12 +62,12 @@ python3 scripts/nvx.py archive-release \
   --destination dist/nvx-0.1.0.tar.gz
 ```
 
-`archive-release` 在写入暂存目录之外的 `.tar.gz` 或 `.zip` 归档之前，会根据 `SHA256SUMS` 检查暂存文件；见 [`archive-release`](/docs/usage/)。`SHA256SUMS` 列出每个打包文件，包括 `bin/nvx-rs[.exe]` 及其来源信息；每个归档都会将 `bin/` 中的可执行文件标记为可执行。
+`archive-release` 在写入 `.tar.gz` 或 `.zip` 前，按 `SHA256SUMS` 校验暂存文件。`SHA256SUMS` 列出每个打包文件，包括 `bin/nvx[.exe]` 与来源信息；归档把 `bin/` 中的可执行文件标记为可执行。
 
-[`download`](/docs/usage/) 根据 `SHA256SUMS` 验证软件包，并将 OpenVMM、客户机产物、其来源信息和 `nvx-rs` 安装到检出中，`nvx-rs` 安装到 `nvx-rs/target/release/nvx-rs[.exe]`，其来源信息安装到 `build/`，因此 `nvx.py run` 和 `nvx.py sandbox` 无需 Cargo。只有当其来源信息描述的是 `nvx.py` 所运行的检出 `nvx-rs` 源码构建时，它才安装 `nvx-rs`。在软件包附带 `nvx-rs` 之前的发布版仍可安装：`download` 安装其余部分，并让 `nvx.py` 用 Cargo 构建 `nvx-rs`，如同对 `nvx-rs` 源码与检出不同的回退发布版所做的那样。
+`nvx download` 用 `SHA256SUMS` 校验包，然后把 OpenVMM、客户机产物（包括包声明的沙箱 scratch 模板）与来源信息安装到检出，全部成功或全部不安装。它保留检出中的 `nvx`，因为 `nvx` 由 Cargo 构建，因此也能安装尚未携带 `nvx` 的旧发布。若发布声明的 OpenVMM 契约与安装它的 `nvx` 不同，例如 microVM ABI、boot contract、time ABI、restore packet 或 control-session 版本，`download` 会警告并列出差异字段。
 
-当软件包包含 `nvx-rs` 及其来源信息时，`download` 在决定构建是否兼容之前检查它们的一致性。不匹配的可执行文件会在运行时替换之前失败，即使对不兼容的回退发布版也是如此。
+## CI 发布
 
-CI 遵循仅二进制路径。在 `dev` 推送或来自本仓库分支的就绪 PR 更改不止文档时，`linux-kvm`、`linux-mshv` 和 `windows-whp` 平台作业各自用 `--binary-only` 暂存 `dist/nvx-<version>-<platform>`，然后通过 [`package-release`](https://github.com/microsoft/nvx/blob/dev/.github/actions/package-release/action.yml) action 在 Linux 上归档为 `.tar.gz`，在 Windows 上归档为 `.zip`，并使用其操作系统的 NVX CLI 作业构建和测试的 `nvx-rs` 与来源信息。只有 `dev` 推送会上传归档，因此 PR 能证明其软件包可以构建，而不会发布它们。开发发布作业在发布前检查每个软件包都附带 OpenVMM 和 `nvx-rs`。[持续集成](/docs/ci/)描述了门禁和发布所得开发发布版的作业。
+CI 走 binary-only 路径。`linux-kvm`、`linux-mshv`、`windows-whp` 每个平台一个打包作业，用 `--binary-only` 暂存 `dist/nvx-<version>-<platform>`，带上对应操作系统的 `nvx` 构建与来源信息，Linux 归档为 `.tar.gz`，Windows 为 `.zip`。只有 `dev` push 上传归档；PR、合并组与完整运行只验证构建。
 
-仅文档推送（每个更改路径都在 `doc/` 下或以 `.md` 结尾）会跳过平台作业，如[变更分类](/docs/ci/)所述。此类提交不会获得软件包或开发发布版，因此 [`download`](/docs/usage/)会安装其最近的已发布第一父提交祖先的软件包。
+文档-only push 不生成平台包，也不生成开发发布；此时 `nvx download` 安装最近的第一父提交祖先的包。

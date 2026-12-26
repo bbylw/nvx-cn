@@ -9,8 +9,8 @@ import tailwindcss from '@tailwindcss/vite';
 // 未配置时不生成 canonical，避免把站点指向错误的域名。
 const rawSite =
   process.env.SITE_URL ||
-  process.env.URL || // Netlify
-  process.env.CF_PAGES_URL || // Cloudflare Pages
+  process.env.URL ||
+  process.env.CF_PAGES_URL ||
   (process.env.VERCEL_PROJECT_PRODUCTION_URL
     ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
     : '') ||
@@ -61,7 +61,30 @@ function prefixBaseLinksIntegration(basePath) {
   };
 }
 
-// NVX 中文站 · Astro + TypeScript + Tailwind CSS + Bun
+// 暖纸与墨黑上的 Shiki 配色：避免默认主题的蓝色，让代码块与正文共用一套纸墨系统。
+const nvxWarm = {
+  name: 'nvx-warm',
+  type: /** @type {const} */ ('dark'),
+  colors: {
+    'editor.background': '#171512',
+    'editor.foreground': '#eee6d8',
+  },
+  settings: [],
+  tokenColors: [
+    { scope: ['comment', 'punctuation.definition.comment'], settings: { foreground: '#8c8274', fontStyle: 'italic' } },
+    { scope: ['string', 'constant.other.symbol', 'markup.inline.raw'], settings: { foreground: '#c5ad78' } },
+    { scope: ['keyword', 'storage', 'storage.type', 'keyword.control'], settings: { foreground: '#d0785a' } },
+    { scope: ['entity.name.function', 'support.function', 'meta.function-call'], settings: { foreground: '#e5c89b' } },
+    { scope: ['constant.numeric', 'constant.language', 'support.constant'], settings: { foreground: '#d9a08a' } },
+    { scope: ['entity.name.type', 'entity.name.class', 'support.type', 'support.class'], settings: { foreground: '#b9c4a4' } },
+    { scope: ['variable', 'variable.parameter', 'entity.name.variable'], settings: { foreground: '#eee6d8' } },
+    { scope: ['punctuation', 'meta.brace'], settings: { foreground: '#b4aa9a' } },
+    { scope: ['entity.name.tag', 'support.type.property-name'], settings: { foreground: '#d9b98d' } },
+    { scope: ['invalid', 'invalid.illegal'], settings: { foreground: '#f2b8a4', fontStyle: 'underline' } },
+  ],
+};
+
+// NVX · Astro + TypeScript + Tailwind CSS + Bun
 export default defineConfig({
   ...(site ? { site } : {}),
   ...(base ? { base } : {}),
@@ -69,7 +92,7 @@ export default defineConfig({
   integrations: [prefixBaseLinksIntegration(base)],
   markdown: {
     shikiConfig: {
-      theme: 'github-dark',
+      theme: nvxWarm,
       wrap: false,
       langAlias: {
         'rust,no_run': 'rust',

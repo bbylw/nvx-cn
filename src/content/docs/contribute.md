@@ -1,89 +1,126 @@
-﻿---
-title: 贡献指南
-description: 向 NVX 提交代码、编写提交信息与发起 PR 的规范。
+---
+title: 参与贡献
+description: 向 NVX 提交改动的流程、提交规范、质量门禁、测试所有权与 OpenVMM 变更路径。
 group: dev
-order: 6
-source: doc/contribute.md
+order: 8
 ---
 
-NVX 通过向 [microsoft/nvx](https://github.com/microsoft/nvx) 的 `dev` 分支发起 PR 来接受贡献。本指南涵盖工作流、审查者期望的约定、质量门禁、测试归属，以及 OpenVMM 更改如何进入 NVX。按 [SECURITY.md](/docs/security/) 所述报告安全漏洞，绝不要在公共 issue 中报告。
+NVX 以 pull request 形式接受对 `dev` 分支的贡献。本页覆盖工作流、评审者期望的约定、质量门禁、测试所有权与布局，以及 OpenVMM 改动如何进入 NVX。
 
 ## 工作流
 
-1. 克隆仓库及其 OpenVMM 子模块，并运行 `scripts/nvx.py verify`，如[环境准备](/docs/setup/)所述。
+1. 连同 OpenVMM 子模块克隆代码库，并运行 `scripts/nvx.py verify`。
 2. 从 `dev` 创建主题分支。
-3. 进行更改，同时包含其测试和文档，然后运行覆盖它的[质量门禁](#质量门禁)和[测试](#测试归属)。
-4. 以[草稿或就绪审查](#草稿或就绪)状态向 `dev` 发起 PR。
-5. 处理审查，直到 PR 满足下面的合并规则。
+3. 连同测试与文档完成改动，运行覆盖它的[质量门禁](#质量门禁)与[测试](#测试所有权)。
+4. 以 draft 或 ready 形式向 `dev` 开 pull request。
+5. 处理评审，直到满足合并规则。
+6. 用 `gh pr merge NUMBER` 或页面上的 **Merge when ready** 排队。
 
-`dev` 上的分支规则要求一次批准审查、每个审查线程都已解决，以及通过的 `Required status check`——该 CI 作业确认更改调度的每个作业都成功。Copilot 会审查每次推送，包括草稿。PR 以合并提交合并，因此分支上的每个提交都会进入 `dev`；给每个提交一个遵循[约定](#提交与-pr)的主题。
+`dev` 的分支规则要求：最近一次 push 由非 pusher 的维护者批准；每个评审线程解决；`Required status check` 通过，即改动调度的每个作业都成功。Copilot 评审每次 push，包括 draft。PR 通过 GitHub merge queue 合并，queue 会在最新 `dev` 上再次运行 `Required status check`，并以 merge commit 合入，因此分支上的每个提交都会进入 `dev`。
 
-CI 只对推送和同仓库 PR 运行需要 OpenVMM 部署密钥或 hypervisor runner 的作业，包括 NVX CLI 测试。来自 fork 的 PR 运行其余 GitHub 托管的检查，维护者会将其暂存到 `microsoft/nvx` 分支以运行剩余部分；见[作业图与 runner 容量](/docs/ci/)。
+需要 OpenVMM deploy key 或 hypervisor runner 的作业，包括 NVX CLI 测试，只对 push、merge group、计划与手动完整运行，以及同代码库 PR 运行。来自 fork 的 PR 运行其余 GitHub 托管检查；维护者可以在 `microsoft/nvx` 分支上暂存以运行全部。merge group 始终在 `microsoft/nvx` 中运行，因此排队 fork 的 PR 会在合并前用 deploy key 与 hypervisor runner 运行其代码。
 
-## 提交与 PR
+## 提交与 pull request
 
 | 项目 | 约定 |
 | --- | --- |
-| 提交主题 | `area: summary`，其中 `area` 是发生更改的组件、命令或目录，例如 `doc`、`ci`、`guest`、`sandbox` 或 `openvmm`。摘要以小写祈使动词开头，并省略末尾句号：`ci: run each OpenVMM suite only when its inputs change`。 |
-| 提交正文 | 当主题不足以说明时，说明更改了什么以及为什么。 |
-| PR 标题 | 单提交 PR 的提交主题；否则使用相同形式的摘要。 |
-| PR 正文 | 更改了什么以及为什么，然后是一个 `Validation` 部分，列出你运行的检查和留给 CI 的门禁，例如你无法测试的后端。 |
-| Issue 引用 | 当 PR 完成该 issue 时，将 `Closes #N` 或 `Fixes #N` 放在最前；否则使用 `Part of #N` 或 `Refs #N`。 |
-| 审查线程 | 用处理该评论的提交回复，或用无需更改的证据回复，然后解决该线程。 |
+| 提交标题 | `area: summary`，`area` 是变化的组件、命令或目录，如 `doc`、`ci`、`guest`、`sandbox`、`openvmm`。summary 以小写祈使动词开头，结尾不加句号：`ci: run each OpenVMM suite only when its inputs change`。 |
+| 提交正文 | 标题不足以说明时，写清改了什么与为什么。 |
+| PR 标题 | 单提交 PR 用该提交标题；否则用同形式的摘要。 |
+| PR 正文 | 按模板写 **What does this pull request change?**、**Why is this change needed?**、**How was this change validated?**（列出运行的检查与留给 CI 的门禁，例如无法测试的后端）与 **Checklist**。`check_test_changes.py` 列出测试变更时加 **Changes to existing tests**；`openvmm` gitlink 移动时加 **OpenVMM pin**。 |
+| Issue 引用 | 每个 PR 在描述第一行引用本项目 issue：完成写 `Closes #N` 或 `Fixes #N`，否则写 `Part of #N` 或 `Refs #N`。没有 issue 覆盖时先开一个。Issue link 工作流会给未引用的 PR 打 `needs-issue`；确实不需要的由维护者打 `no-issue`。 |
+| 评审线程 | 用处理该评论的提交回复，或给出无需改动的证据；PR head 包含该结果后解决线程。`scripts/pr_threads.py` 列出线程并检查回复与解决。 |
 
-将 `data/*.csv` 中的性能历史留给 CI：成功的 `dev` 推送会追加到其中。
+`data/*.csv` 的性能历史留给 CI：成功的 `dev` push 记录结果，夜间完整运行追加。
 
-## 草稿或就绪
+## 依赖更新
 
-当发往 `dev` 的 PR 被打开、重新打开、推送或标记为就绪审查时，CI 会运行；当 PR 是草稿时，会跳过其 lint、构建和测试作业。新的推送会取消 PR 正在进行的运行；将其重新转换为草稿则不会。更改不止文档的就绪 PR 会占用共享的自托管 KVM、MSHV 和 WHP runner 池，因此：
+Dependabot 为工作流与复合 action 中的 GitHub Actions、`requirements-dev.txt` 与 `scripts/setup/azure/requirements.txt` 中的 Python 包，以及 `nvx/Cargo.lock` 中的 Rust 依赖提出更新。配置到达 `dev` 后生效：Actions 周一 09:00 UTC、Python 10:00 UTC、Rust 11:00 UTC 检查；例行发布后等待七天再提出。
 
-- 当更改涉及的不仅仅是文档，且尚未通过覆盖它的[质量门禁](#质量门禁)和[测试](#测试归属)时，打开**草稿**。通过后将其标记为就绪。
-- 否则以**就绪**打开。仅文档更改（每个路径都在 `doc/` 下或以 `.md` 结尾）会跳过客户机产物、OpenVMM 构建和每个 hypervisor 作业；见[变更分类](/docs/ci/)。
+每个生态允许一个打开的版本更新 PR，总共三个。minor 与 patch 在各生态内分组，major 保持独立。安全更新保持启用，使用 GitHub 的独立限额，不受例行冷却影响。
+
+评审 bot 的 release note、依赖 diff 与 CI 结果，不要期待它填写 PR 模板。Rust 更新只改锁文件：直接与间接依赖可以在现有要求内移动，但改变要求或最低 Rust/Python 版本是单独决策。维护者补上更新所需的后续提交，例如新的 Ruff/Pyright 修复，并重跑受影响的检查；不要为了接受更新而弱化检查。
+
+与其他构建输入一起移动的依赖不走 Dependabot：
+
+- Rust 通过协调的 Rust toolchain 流程更新，包括先准备 runner。
+- OpenVMM 通过 pin promotion 更新。
+- Docker base image 与其相关输入一起更新：Rust builder 跟随 toolchain pin，Azure Linux 镜像变化同时更新包锁与 source manifest。
+- 校验和固定的 setup 工具通过 `scripts/setup/README.md` 的 Tool versions 更新。
+- shell linter 镜像 pin 在 `check-quality` 中显式更新，并评审 lint 变化。
+
+## Draft 与 Ready
+
+PR 在打开、重新打开、push 或标记 ready 时运行 CI，无论 base；draft 期间跳过 lint、build 与测试作业。基于其他分支的 stacked PR 有自己的检查，GitHub 把它重定向到 `dev` 时保留。新 push 取消进行中的 PR 运行；转回 draft 不取消。ready 且改动不止文档的 PR 会在共享 KVM、MSHV、WHP runner 池上运行改动选中的 hypervisor 作业。
+
+- 改动不止文档、尚未通过覆盖它的质量门禁与测试时，开 **Draft**。
+- 其余情况开 **Ready**。只改 `doc/` 或以 `.md` 结尾的文档改动会跳过客户机产物、OpenVMM 构建与所有 hypervisor 作业。
 
 ## 质量门禁
 
-CI 在 GitHub 托管的 runner 上运行这些检查。推送前运行覆盖你更改的检查；[环境准备](/docs/setup/)列出了 Python、shell 和链接检查的命令。
+CI 在 GitHub 托管 runner 上运行这些检查。push 前运行覆盖改动的检查：
+
+```bash
+python3 scripts/local_gates.py --base origin/dev
+python3 scripts/local_gates.py --base origin/dev --run
+```
 
 | 代码 | 检查 | 定义 |
 | --- | --- | --- |
-| `scripts/` 和 `.github/specula/` 中的 Python | 使用 88 列行的 Ruff lint 和格式检查；在 `scripts/` 上针对 Linux 和 Windows API 运行严格模式 Pyright；以及 Specula 接线测试。代码目标为 Python 3.10。 | [check-quality](https://github.com/microsoft/nvx/blob/dev/.github/actions/check-quality/action.yml)、[pyproject.toml](https://github.com/microsoft/nvx/blob/dev/pyproject.toml) |
-| 客户机和安装 shell 脚本 | ShellCheck，以及使用四空格缩进和缩进 `case` 分支的 shfmt。除非 check-quality 将其作为 Bash 检查，脚本为 POSIX `sh`。 | [check-quality](https://github.com/microsoft/nvx/blob/dev/.github/actions/check-quality/action.yml) |
-| `scripts/setup/setup-windows-whp.ps1` | PowerShell 语法 | [check-quality](https://github.com/microsoft/nvx/blob/dev/.github/actions/check-quality/action.yml) |
-| Markdown 文件和 `doc/` 路径 | 受跟踪 Markdown 文件中的每个相对链接和图像都解析到受跟踪文件，每个锚点都解析到 GitHub 生成的标题 slug（忽略代码）。受跟踪文件提到的每个 `doc/` 路径也会解析，但 `DOC_PATH_FIXTURES` 列出的测试夹具除外。 | [check-quality](https://github.com/microsoft/nvx/blob/dev/.github/actions/check-quality/action.yml)、[check_markdown_links.py](https://github.com/microsoft/nvx/blob/dev/scripts/check_markdown_links.py) |
-| `aci_edge_sandboxes/` | rustfmt、以警告即错误运行的 Clippy 和 rustdoc、测试，以及最低支持的 Rust 版本；见 [Rust crate](/docs/ci/) | [check-aci-edge-sandboxes](https://github.com/microsoft/nvx/blob/dev/.github/actions/check-aci-edge-sandboxes/action.yml) |
-| `nvx-rs/` | rustfmt、以警告即错误运行的 Clippy 和 rustdoc、包括捆绑发布版夹具的测试、最低支持的 Rust 版本、macOS 检查，以及通过 `nvx.py` 对客户机二进制进行的 musl lint、测试、构建、摘要清单和静态 ELF 检查；见 [Rust crate](/docs/ci/) | [check-nvx-rs](https://github.com/microsoft/nvx/blob/dev/.github/actions/check-nvx-rs/action.yml) |
-| NVX CLI | 在 Linux 和 Windows 上编译 `scripts/`、运行每个 `scripts/test_*.py` 模块，并检查命令帮助 | [validate-nvx](https://github.com/microsoft/nvx/blob/dev/.github/actions/validate-nvx/action.yml) |
+| `scripts/` 与 `.github/specula/` 中的 Python | Ruff lint/format（88 列）、Pyright strict（Linux 与 Windows API）、Specula wiring 测试。目标 Python 3.10。 | `check-quality`、`pyproject.toml` |
+| 客户机、setup 与 CI shell | ShellCheck；shfmt 四空格缩进与缩进 `case` 分支。除按 Bash 检查外，脚本是 POSIX `sh`。 | `check-quality` |
+| Windows PowerShell | 语法检查。 | `check-quality` |
+| Markdown 与 `doc/` | 每个相对链接与图片解析到受跟踪文件，每个锚点解析到 GitHub 生成的标题 slug（忽略代码）。受跟踪文件提到的每个 `doc/` 路径也要解析，`DOC_PATH_FIXTURES` 中的测试 fixture 除外。 | `check_markdown_links.py` |
+| 测试 | 每个测试在测试文件中，生产文件只保留 allowlist 允许的测试钩子。 | `check_test_layout.py` |
+| `kernel/config-microvm` | 功能清单中每个设置成立，配置设置的每个其他符号记录在 `config-microvm.derived`。 | `check-kernel-config` |
+| `nvx/` | rustfmt、Clippy 与 rustdoc（warnings denied）、仅 `serde`/`agent`/`cli`/`testing` feature 的 Clippy、测试、最低 Rust 版本、macOS 检查、`nvx/public-api/` 中的公开 API 快照，以及 musl lint、测试、构建、摘要清单与静态 ELF 检查。 | `check-nvx`、`public_api.py` |
+| NVX CLI | 编译 `scripts/`，运行每个 `scripts/test_*.py` 与 skills 脚本测试，检查命令帮助（Linux 与 Windows），并把 `nvx/tests/vectors/openvmm/` 中的协议向量与 `nvx/src/host/cli/cpu_generations.json` 中的内置 CPU 配置身份与子模块文件比较。 | `validate-nvx`、`ci.yml` |
 
-check-quality 会列出它检查的每个 shell 脚本，并且除非 validate-nvx 在两个操作系统上运行每个 `scripts/test_*.py` 模块，否则 CLI 测试会失败，因此请将新的脚本或测试模块添加到这些列表中。
+公开 API 改动要更新 `nvx/public-api/` 中 Linux 与 Windows 的快照：
 
-## 测试归属
+```bash
+python3 scripts/public_api.py
+python3 scripts/public_api.py --update
+```
 
-OpenVMM 拥有控制平面覆盖。用 `scripts/nvx.py test-openvmm-unit` 运行其单元和文档测试，用 `scripts/nvx.py test-openvmm --backend BACKEND` 运行其 VMM 测试。VMM 测试启动 OpenVMM 自己的测试客户机，但管理 RPC（TTRPC）生命周期、SMP 和快照测试除外——当 [`test-openvmm`](/docs/usage/) 运行它时，它会启动 NVX 的内核和 Alpine initramfs。
+第一条检查快照，第二条重写。脚本用 `rust-toolchain.toml` 固定的 Rust 构建 rustdoc JSON，并加入 musl 与 MSVC 目标。
 
-NVX 拥有依赖于其打过补丁的 Linux 内核、其 Alpine、Ubuntu 和 Azure Linux 用户态、客户机二进制和脚本、SMP 行为或 virtio 设备的行为。将这些场景添加到 `scripts/nvx_tools/microvm_tests.py`，并用 `scripts/nvx.py test-microvm --backend BACKEND` 运行它们。将客户机工作负载保留在 `scripts/nvx_tools/microvm_test_scripts` 中，并保留完整的失败日志。驱动公共 `nvx.py sandbox` 命令的场景位于 `scripts/nvx_tools/managed_exec_tests.py` 和 `scripts/nvx_tools/sandbox_lifecycle_tests.py`，`microvm_tests.py` 注册它们。`nvx.py sandbox` 和控制协议属于 `nvx-rs`（[microsoft/nvx#359](https://github.com/microsoft/nvx/issues/359)），因此这些场景将它们作为命令驱动，用 `nvx-rs egress compile` 编译出站策略，并将控制会话留给 `nvx-rs`：`managed-lifecycle` 场景构建 OpenVMM 的命令行并运行被忽略的 `nvx-rs` 测试 `tests/managed_lifecycle.rs`，后者驱动客户机。不要添加控制协议、生命周期或出站逻辑的 Python 客户端。
+### 本地质量检查
 
-宿主工具的单元测试位于 `scripts/test_*.py`。`aci_edge_sandboxes` 和 `nvx-rs` crate 在其 Rust 源码旁保留单元测试，并在其 `tests` 目录中保留集成测试。后者还针对精确的客户机 profile 二进制运行 `tests/guest_tools.rs`。NVX 机制的测试（例如控制协议的黄金测试夹具）属于 `nvx-rs`，ACI Edge Sandboxes 约定的测试属于 `aci_edge_sandboxes`。`scripts/nvx.py test-aci-edge-sandboxes --backend BACKEND` 命令在真实 hypervisor 上运行所有被忽略的 `openvmm_e2e` 测试，这会检验两个 crate；`scripts/nvx.py test-agent-bundling` 在没有 hypervisor 的情况下检查该 crate 的代理捆绑暂存。[持续集成](/docs/ci/)描述了 OpenVMM VMM 测试和 NVX 微虚拟机套件覆盖的内容。
+```bash
+python3 -m pip install --requirement requirements-dev.txt
+```
 
-## OpenVMM
+Python 3.11 及以上还会安装 coverage.py。用平台包管理器安装 ShellCheck 0.11.0 与 shfmt 3.12.0。Windows 上：
 
-### 访问
+```powershell
+python -m pip install --requirement requirements-dev.txt
+winget install --id koalaman.shellcheck --exact --version 0.11.0
+winget install --id mvdan.shfmt --exact --version 3.12.0
+```
 
-`openvmm/` 是公共 [microsoft/openvmm](https://github.com/microsoft/openvmm) 仓库的 Git 子模块。`.gitmodules` 记录其 URL 和跟踪的 `feature/microvm/dev` 分支，每个 NVX 提交固定一个精确修订版。使用 `--recurse-submodules` 克隆，或在现有检出中运行 `scripts/nvx.py init`，如[环境准备](/docs/setup/)所述。在子模块以固定修订版检出之前，`scripts/nvx.py verify` 会失败。早于从 `nanvix/openvmm` 迁移的检出会继续从那里获取，直到 `git submodule sync -- openvmm` 采用记录的 URL。
+然后从 Bash 运行 lint 与格式检查；Windows 上如启动器是 `python`，用它替代 `python3`。
 
-### 源码更改
+## 测试所有权
 
-通过向 `microsoft/openvmm` 的 `feature/microvm/dev` 分支发起 PR 来更改 OpenVMM，该 PR 遵循[其贡献者说明](https://github.com/microsoft/openvmm/blob/feature/microvm/dev/.github/copilot-instructions.md)，包括其 Clippy、rustdoc、测试和格式检查，然后将审查过的修订版提升到 NVX。
+每个测试文件属于它测试的模块。测试与生产代码同目录时，文件名是 `<module>_tests.rs` 或 `tests.rs`；集成测试在 `nvx/tests/`。新增测试放到覆盖该行为的最近所有者处，不放到“杂项”文件。
 
-`feature/microvm/dev` 在 `microsoft/openvmm` 的 `main` 分支之上承载微虚拟机提交。[OpenVMM 上游路线图](/docs/openvmm-roadmap/)将这些提交分组为计划发往 `main` 的 PR，并标记那些保留为仅 fork 的提交。
+测试要断言可观察契约，而不是实现细节。失败信息要说明期望与实际的差异。涉及时间、随机数、文件系统或网络的测试要可重复；不能依赖宿主时钟或外部服务。
 
-### 固定版本提升
+## 局部质量检查
 
-固定版本提升将 `openvmm` gitlink 移动到一个经过审查的 OpenVMM 修订版：
+`python3 scripts/local_gates.py --base origin/dev --run` 运行的命令与 CI 一致。若只改文档，至少运行 Markdown 链接检查；若改 shell，运行 ShellCheck 与 shfmt；若改 Rust，运行 `cargo fmt --check`、`cargo clippy` 与相关测试。
 
-- 使提升成为直接基于当前 `dev` 的单提交主题分支；除非该修订版需要协调的 NVX 更改，该提交应只更改 gitlink，主题如 `openvmm: pin auto's fallback to host CPU profiles`。绝不将 OpenVMM 历史合并到 NVX。
-- 提交后，运行 `scripts/nvx.py verify`，它检查子模块检出是否与记录的固定版本匹配。
-- 在 PR 中，指明 OpenVMM PR 和精确固定的 SHA、范围与任何前置修订版，以及你运行的验证。
-- gitlink 更改是每个 CI 套件的输入，因此其 PR 会运行完整矩阵，包括两个 OpenVMM 套件。
-- 当 rebase 在 gitlink 上冲突时，不要选择任何一方：合并两个更改通常需要一个新的 OpenVMM 修订版。
+## OpenVMM pin 提升
 
-[nvx-openvmm-promote](https://github.com/microsoft/nvx/blob/dev/.github/skills/nvx-openvmm-promote/SKILL.md) 技能给出了完整过程，包括如何证明替换修订版与已审查版本匹配。
+NVX 的 `openvmm` gitlink 固定 `feature/microvm/dev` 的一个修订。提升步骤：
+
+1. 在 OpenVMM 检出中确认目标修订已通过 OpenVMM 自己的 checkin gate。
+2. 更新子模块 gitlink 与 `doc/openvmm-upstream-roadmap/` 中记录的 pin。
+3. 运行 `python3 scripts/openvmm_pin.py check-roadmap`，确认位置、提交 ID 与路线图一致。
+4. 运行 `scripts/nvx.py verify` 与覆盖微虚拟机后端的测试。
+5. 在 PR 中加 **OpenVMM pin** 节，说明旧/新修订、包含的 PR 与未能测试的后端。
+
+## 链式 rebase
+
+OpenVMM 主线移动后，fork 链需要 rebase。rebase 保留每个提交的意图，解决冲突时优先采用主线实现；NVX 专属的 fork-only 提交保持在链尾。每轮 rebase 更新路线图的 release 记录与 pin，并运行完整质量门禁。不要把 rebase 与功能改动混在一个 PR。

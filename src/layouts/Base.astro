@@ -1,6 +1,7 @@
 ---
-// 基础布局：字体、元信息与全站拼板外壳
+// 全站基础布局：纸墨色、编辑式排版、统一的页头与页脚。
 import '../styles/global.css';
+import SiteFooter from '../components/SiteFooter.astro';
 import { canonicalPath, withBase } from '../lib/site';
 
 interface Props {
@@ -12,7 +13,6 @@ interface Props {
 
 const { title, description, noindex = false, ogType = 'website' } = Astro.props;
 
-// BASE_URL 可能与 Astro.url.pathname 已经包含的前缀重复，这里做一次兜底。
 const base = import.meta.env.BASE_URL;
 const pathname =
   base !== '/' && !Astro.url.pathname.startsWith(base)
@@ -32,14 +32,14 @@ const canonical =
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
-    <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#0f0f0f" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#f1ece1" />
     <meta name="robots" content={noindex ? 'noindex,nofollow' : 'index,follow'} />
     {canonical && <link rel="canonical" href={canonical} />}
 
     <meta property="og:type" content={ogType} />
     <meta property="og:locale" content="zh_CN" />
-    <meta property="og:site_name" content="NVX 中文站" />
+    <meta property="og:site_name" content="NVX" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     {canonical && <meta property="og:url" content={canonical} />}
@@ -49,60 +49,92 @@ const canonical =
 
     <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
     <script is:inline>
-      // 仅在脚本可用时隐藏入场元素；2.5 秒内模块脚本未就绪则整体回退为可见。
+      // 只在脚本可用时启用入场动效；脚本异常时在 2 秒内恢复全部内容。
       document.documentElement.classList.add('js');
       window.setTimeout(function () {
         if (document.documentElement.dataset.reveal !== 'ready') {
           document.documentElement.classList.remove('js');
         }
-      }, 2500);
+      }, 2000);
     </script>
   </head>
-  <body class="bg-bg font-text text-ink">
+  <body>
     <a class="skip-link" href="#main">跳到主要内容</a>
     <slot />
+    <SiteFooter />
     <noscript>
       <style>
-        .reveal {
-          opacity: 1 !important;
-          transform: none !important;
-        }
+        [data-reveal] { opacity: 1 !important; transform: none !important; }
       </style>
     </noscript>
     <script>
-      // 入场动效：进入视口时给 .reveal 加 is-in；脚本失败时由 Base 中的计时器回退为可见。
-      const items = Array.from(document.querySelectorAll<HTMLElement>('.reveal'));
+      // 轻量入场：视口内出现一次即显示；4 秒后兜底显示，避免锚点或打印时留白。
+      const revealItems = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
       document.documentElement.dataset.reveal = 'ready';
-      const show = (el: HTMLElement) => {
-        const delay = Number(el.dataset.delay ?? 0);
-        el.style.animationDelay = `${delay}ms`;
-        el.classList.add('is-in');
+      const showItem = (element: HTMLElement) => {
+        element.classList.add('is-in');
       };
-      if (items.length && 'IntersectionObserver' in window) {
-        const io = new IntersectionObserver(
+      if (revealItems.length && 'IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
           (entries) => {
             for (const entry of entries) {
-              if (entry.isIntersecting) {
-                show(entry.target as HTMLElement);
-                io.unobserve(entry.target);
-              }
+              if (!entry.isIntersecting) continue;
+              showItem(entry.target as HTMLElement);
+              observer.unobserve(entry.target);
             }
           },
-          { rootMargin: '0px 0px -8% 0px', threshold: 0.05 },
+          { rootMargin: '0px 0px -6% 0px', threshold: 0.04 },
         );
-        items.forEach((el) => io.observe(el));
-        // 兜底：4 秒后仍未进入视口的元素直接显示，
-        // 避免锚点跳转、打印或截图时内容永久隐藏。
+        revealItems.forEach((item) => observer.observe(item));
         window.setTimeout(() => {
-          for (const el of items) {
-            if (!el.classList.contains('is-in')) {
-              show(el);
-              io.unobserve(el);
+          for (const item of revealItems) {
+            if (!item.classList.contains('is-in')) {
+              showItem(item);
+              observer.unobserve(item);
             }
           }
         }, 4000);
       } else {
-        items.forEach((el) => show(el));
+        revealItems.forEach(showItem);
+      }
+
+      // 复制命令：按钮只改变自己的文案，不侵入命令内容。
+      for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+        button.addEventListener('click', async () => {
+          const selector = button.dataset.copy;
+          const target = selector ? document.querySelector<HTMLElement>(selector) : null;
+          const text = target?.innerText?.trim();
+          if (!text) return;
+          try {
+            await navigator.clipboard.writeText(text);
+            const previous = button.textContent;
+            button.textContent = '已复制';
+            window.setTimeout(() => { button.textContent = previous; }, 1600);
+          } catch {
+            button.textContent = '请手动复制';
+            window.setTimeout(() => { button.textContent = '复制'; }, 1800);
+          }
+        });
+      }
+
+      // 首页章节轨：仅在大屏出现，使用滚动位置更新当前章节。
+      const railLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-section-rail] a'));
+      const railSections = railLinks
+        .map((link) => document.querySelector<HTMLElement>(link.getAttribute('href') ?? ''))
+        .filter((section): section is HTMLElement => Boolean(section));
+      if (railLinks.length && railSections.length && 'IntersectionObserver' in window) {
+        const railObserver = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              for (const link of railLinks) {
+                link.classList.toggle('is-active', link.getAttribute('href') === `#${entry.target.id}`);
+              }
+            }
+          },
+          { rootMargin: '-35% 0px -55% 0px', threshold: 0 },
+        );
+        railSections.forEach((section) => railObserver.observe(section));
       }
     </script>
   </body>

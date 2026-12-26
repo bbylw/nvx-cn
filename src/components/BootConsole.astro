@@ -1,68 +1,70 @@
 ---
-// 启动控制台（页面的 live thing）：切换客户机，见证行随之变化
+// 首屏启动控制台：切换客户机用户态，改变就绪行与默认内存。
 const guests = [
-  { id: 'alpine', label: 'alpine' },
-  { id: 'ubuntu', label: 'ubuntu' },
-  { id: 'azurelinux', label: 'azurelinux' },
+  { id: 'alpine', label: 'alpine', memory: '128 MiB', note: '默认交互式用户态' },
+  { id: 'ubuntu', label: 'ubuntu', memory: '512 MiB', note: '完整 Ubuntu 用户态' },
+  { id: 'azurelinux', label: 'azurelinux', memory: '512 MiB', note: 'Azure Linux 3.0 用户态' },
 ];
 ---
 
-<div class="flex h-full flex-col gap-4 p-5 md:p-6" data-ui data-boot-console>
-  <div class="flex items-center justify-between gap-3">
-    <p class="font-mono text-small text-muted">nvx guest console</p>
-    <p class="flex items-center gap-2 font-mono text-small text-muted">
-      <span class="inline-block h-2 w-2 bg-accent"></span>
-      /dev/hvc0
-    </p>
+<div class="console" data-boot-console>
+  <div class="console-top">
+    <span class="console-status">cold boot</span>
+    <span><span data-console-guest>ALPINE</span> · KVM</span>
   </div>
 
-  <pre class="ui-log text-muted"><span class="text-muted">$ python3 scripts/nvx.py run</span>
-boot: linux · openvmm · musl
-init: nvx-managed-agent /dev/hvc0</pre>
-
-  <p class="font-display text-lead text-accent" data-boot-token role="status" aria-live="polite" aria-atomic="true">
-    NVX-GUEST-BOOT-OK: alpine
-  </p>
-
-  <pre class="ui-log text-muted">root@nvx:~# <span class="text-ink">_</span></pre>
-
-  <div class="mt-2 flex flex-wrap items-center gap-2" role="group" aria-label="选择客户机用户态">
-    {
-      guests.map((g) => (
-        <button
-          type="button"
-          class={`chip press inline-flex min-h-[44px] items-center px-4 text-small ${g.id === 'alpine' ? 'bg-accent text-accent-ink' : 'bg-surface text-ink'}`}
-          data-guest={g.id}
-          aria-pressed={g.id === 'alpine' ? 'true' : 'false'}
-        >
-          {g.label}
-        </button>
-      ))
-    }
+  <div class="console-body">
+    <p><span class="console-prompt">$</span> nvx/target/release/nvx run</p>
+    <p class="console-dim">resolving release artifacts…</p>
+    <p class="console-dim">kernel: build/vmlinux · initrd: build/initramfs.cpio.gz</p>
+    <p class="console-token">NVX-GUEST-BOOT-OK: <strong data-boot-token>alpine</strong></p>
+    <p>root@nvx:~# <span class="console-caret" aria-hidden="true"></span></p>
   </div>
 
-  <p class="text-small text-muted">切换用户态，见证行随之变化。</p>
+  <div class="console-foot">
+    <div class="guest-switch" role="group" aria-label="选择客户机用户态">
+      {
+        guests.map((guest) => (
+          <button
+            type="button"
+            data-guest={guest.id}
+            data-memory={guest.memory}
+            data-note={guest.note}
+            aria-pressed={guest.id === 'alpine' ? 'true' : 'false'}
+          >
+            {guest.label}
+          </button>
+        ))
+      }
+    </div>
+    <span class="console-foot-note"><span data-console-memory>128 MiB</span> · <span data-console-note>默认交互式用户态</span></span>
+  </div>
 </div>
 
 <script>
   const root = document.querySelector<HTMLElement>('[data-boot-console]');
   if (root) {
     const token = root.querySelector<HTMLElement>('[data-boot-token]');
-    const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-guest]'));
-    const sync = (guest: string) => {
-      if (token) token.textContent = `NVX-GUEST-BOOT-OK: ${guest}`;
-      for (const chip of chips) {
-        const on = chip.dataset.guest === guest;
-        chip.setAttribute('aria-pressed', String(on));
-        chip.classList.toggle('bg-accent', on);
-        chip.classList.toggle('text-accent-ink', on);
-        chip.classList.toggle('bg-surface', !on);
-        chip.classList.toggle('text-ink', !on);
+    const label = root.querySelector<HTMLElement>('[data-console-guest]');
+    const memory = root.querySelector<HTMLElement>('[data-console-memory]');
+    const note = root.querySelector<HTMLElement>('[data-console-note]');
+    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-guest]'));
+
+    const select = (guest: string) => {
+      const active = buttons.find((button) => button.dataset.guest === guest) ?? buttons[0];
+      if (!active) return;
+      if (token) token.textContent = guest;
+      if (label) label.textContent = guest.toUpperCase();
+      if (memory) memory.textContent = active.dataset.memory ?? '';
+      if (note) note.textContent = active.dataset.note ?? '';
+      for (const button of buttons) {
+        button.setAttribute('aria-pressed', String(button === active));
       }
     };
-    sync('alpine');
-    for (const chip of chips) {
-      chip.addEventListener('click', () => sync(chip.dataset.guest ?? 'alpine'));
+
+    for (const button of buttons) {
+      button.addEventListener('click', () => select(button.dataset.guest ?? 'alpine'));
     }
+    select('alpine');
   }
 </script>

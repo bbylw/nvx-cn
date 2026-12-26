@@ -1,0 +1,57 @@
+---
+import { withBase } from '../lib/site';
+---
+
+<footer class="site-foot">
+  <div class="container">
+    <div class="foot-main">
+      <div class="foot-brand">
+        <a class="foot-mark" href={withBase('/')} aria-label="NVX 首页">
+          NVX <span aria-hidden="true"></span>
+        </a>
+        <p class="foot-desc">
+          超轻量微虚拟机沙箱。用硬件强制隔离运行不受信任的工作负载，一个客户机只承载一个工作负载。
+        </p>
+        <p class="eyebrow eyebrow--plain">MSR Systems Research × Azure Research — Systems</p>
+      </div>
+
+      <nav class="foot-group" aria-label="页面">
+        <h3>页面</h3>
+        <ul>
+          <li><a href={withBase('/')}>概览</a></li>
+          <li><a href={withBase('/#start')}>启动</a></li>
+          <li><a href={withBase('/#architecture')}>架构</a></li>
+          <li><a href={withBase('/#library')}>库</a></li>
+        </ul>
+      </nav>
+
+      <nav class="foot-group" aria-label="文档">
+        <h3>文档</h3>
+        <ul>
+          <li><a href={withBase('/docs/')}>文档首页</a></li>
+          <li><a href={withBase('/docs/setup/')}>环境准备</a></li>
+          <li><a href={withBase('/docs/run/')}>运行</a></li>
+          <li><a href={withBase('/docs/usage/')}>命令行</a></li>
+        </ul>
+      </nav>
+
+      <nav class="foot-group" aria-label="项目资源">
+        <h3>资源</h3>
+        <ul>
+          <li><a href="https://github.com/microsoft/nvx">GitHub</a></li>
+          <li><a href="https://github.com/microsoft/nvx/releases">Releases</a></li>
+          <li><a href="https://github.com/microsoft/nvx/issues">问题反馈</a></li>
+          <li><a href={withBase('/NOTICE.txt')}>许可与归属</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="foot-bottom">
+      <p>NVX 由 Microsoft Corporation 以 MIT License 发布。© 2026</p>
+      <p>
+        Newsreader 与 JetBrains Mono 通过 Fontsource 自托管 ·
+        <a href={withBase('/NOTICE.txt')}>查看许可</a>
+      </p>
+    </div>
+  </div>
+</footer>

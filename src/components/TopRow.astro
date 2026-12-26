@@ -1,61 +1,54 @@
 ---
-// 顶行拼板：标志砖 / 链接砖 / 行动砖（落地页与文档页共用）
+// 站点头部：品牌、章节导航、版本标记与移动端菜单。
 import { withBase } from '../lib/site';
 
 interface Props {
   current?: 'home' | 'docs' | 'none';
 }
 const { current = 'home' } = Astro.props;
-const isHome = current === 'home';
+const nav = [
+  { label: '概览', href: withBase('/'), key: 'home' },
+  { label: '架构', href: withBase('/docs/design/'), key: 'architecture' },
+  { label: '文档', href: withBase('/docs/'), key: 'docs' },
+  { label: '安全', href: withBase('/docs/security/'), key: 'security' },
+];
 ---
 
-<header class="grid gap-2" style="grid-template-columns: 60px minmax(0, 1fr) auto;">
-  <div class="tile on-paper flex h-[60px] items-center justify-center bg-paper">
-    <a
-      href={withBase('/')}
-      class="font-display text-body press"
-      style="color: var(--accent-ink)"
-      aria-current={current === 'home' ? 'page' : undefined}
-    >
-      NVX
+<header class="site-head">
+  <div class="container head-inner">
+    <a class="brand" href={withBase('/')} aria-label="NVX 首页">
+      <span class="brand-mark" aria-hidden="true">N</span>
+      <span class="brand-name">NVX</span>
+      <span class="brand-sub">micro-VM sandbox</span>
     </a>
-  </div>
-  <div class="tile flex h-[60px] min-w-0 items-center bg-surface px-2 md:px-6">
-    <nav
-      class="flex w-full items-center gap-2 whitespace-nowrap text-small md:gap-8 md:pl-[12%] md:text-body"
-      aria-label="站点导航"
-    >
-      {isHome ? (
-        <>
-          <a class="press inline-flex min-h-[44px] items-center hover:text-accent" href="#how">启动</a>
-          <a class="press inline-flex min-h-[44px] items-center hover:text-accent" href="#feat">构件</a>
-          <a class="press inline-flex min-h-[44px] items-center hover:text-accent" href="#proof">谱系</a>
-          <a class="press inline-flex min-h-[44px] items-center hover:text-accent" href={withBase('/docs/')}>文档</a>
-        </>
-      ) : (
-        <>
-          <a class="press inline-flex min-h-[44px] items-center hover:text-accent" href={withBase('/#how')}>启动</a>
-          <a class="press inline-flex min-h-[44px] items-center hover:text-accent" href={withBase('/#feat')}>构件</a>
-          <a class="press inline-flex min-h-[44px] items-center hover:text-accent" href={withBase('/#proof')}>谱系</a>
+
+    <nav class="site-nav" aria-label="站点导航">
+      {
+        nav.map((item) => (
           <a
-            class={`press inline-flex min-h-[44px] items-center ${current === 'docs' ? 'text-accent' : 'hover:text-accent'}`}
-            href={withBase('/docs/')}
-            aria-current={current === 'docs' ? 'page' : undefined}
+            href={item.href}
+            aria-current={current === item.key ? 'page' : undefined}
           >
-            文档
+            {item.label}
           </a>
-        </>
-      )}
+        ))
+      }
     </nav>
-  </div>
-  <div class="tile flex h-[60px] items-center justify-center bg-mid px-1.5 md:px-3">
-    <a
-      class="press inline-flex min-h-[44px] items-center whitespace-nowrap bg-accent px-2.5 text-small text-accent-ink hover:bg-accent-ink hover:text-accent md:px-5 md:text-body"
-      href="https://github.com/microsoft/nvx"
-      aria-label="下载并启动 NVX"
-    >
-      <span class="md:hidden">获取</span>
-      <span class="hidden md:inline">下载并启动</span>
-    </a>
+
+    <div class="head-end">
+      <span class="head-edition">MSR / AZURE · 2026</span>
+      <a class="head-cta" href="https://github.com/microsoft/nvx">获取 NVX</a>
+      <details class="mobile-menu">
+        <summary>菜单</summary>
+        <nav class="mobile-menu-panel" aria-label="移动端导航">
+          <a href={withBase('/')}>概览</a>
+          <a href={withBase('/#architecture')}>架构</a>
+          <a href={withBase('/docs/')}>文档</a>
+          <a href={withBase('/docs/setup/')}>环境准备</a>
+          <a href={withBase('/docs/security/')}>安全</a>
+          <a href="https://github.com/microsoft/nvx">GitHub</a>
+        </nav>
+      </details>
+    </div>
   </div>
 </header>
