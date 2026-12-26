@@ -41,7 +41,7 @@ const total = sorted.length;
 const currentIndex = entry ? sorted.findIndex((item) => item.id === entry.id) : -1;
 const toc = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
 const groupLabel = entry ? groupLabels[entry.data.group] : '概览';
-const pageTitle = isHome ? '文档 · NVX' : `${title} · NVX`;
+const pageTitle = isHome ? '系统手册 · NVX' : `${title} · NVX`;
 ---
 
 <Base title={pageTitle} description={description} ogType={isHome ? 'website' : 'article'}>
@@ -50,28 +50,28 @@ const pageTitle = isHome ? '文档 · NVX' : `${title} · NVX`;
   <main id="main" class="docs-page">
     <div class="container docs-layout">
       <aside class="docs-side" aria-label="文档目录">
-        <DocsNav groups={groups} activeId={entry?.id} isHome={isHome} showNotes={true} />
+        <DocsNav groups={groups} activeId={entry?.id} isHome={isHome} />
       </aside>
 
       <article class="docs-main">
         <details class="docs-mobile-nav">
           <summary>
-            <span>文档目录</span>
-            <span>{groupLabel} · {total} 篇</span>
+            <span>MANUAL / 目录</span>
+            <span>{groupLabel} · {total}</span>
           </summary>
           <DocsNav groups={groups} activeId={entry?.id} isHome={isHome} />
         </details>
 
         <p class="docs-breadcrumb">
-          <a href={withBase('/docs/')}>文档</a>
+          <a href={withBase('/docs/')}>MANUAL</a>
           <span class="sep">/</span>
           {isHome ? (
-            <span>概览</span>
+            <span>INDEX</span>
           ) : (
             <>
               <span>{groupLabel}</span>
               <span class="sep">/</span>
-              <span>{title}</span>
+              <span>{entry?.data.order ? String(entry.data.order).padStart(2, '0') : '—'}</span>
             </>
           )}
         </p>
@@ -116,28 +116,115 @@ const pageTitle = isHome ? '文档 · NVX' : `${title} · NVX`;
       <aside class="docs-toc" aria-label="本页目录">
         {toc.length > 0 ? (
           <>
-            <p class="docs-toc-label">本页目录</p>
+            <p class="docs-toc-label">ON THIS PAGE</p>
             <ol>
               {toc.map((heading) => (
                 <li>
                   <a class={heading.depth === 3 ? 'depth-3' : ''} href={`#${heading.slug}`}>
-                    {heading.text}
+                    {heading.text.replace(/^第\s*\d+\s*章\s*·\s*/, '')}
                   </a>
                 </li>
               ))}
             </ol>
           </>
         ) : (
-          <p class="docs-toc-label">本页</p>
+          <p class="docs-toc-label">ON THIS PAGE</p>
         )}
 
         <div class="docs-toc-resource">
-          <p class="docs-toc-label">资源</p>
+          <p class="docs-toc-label">SOURCE</p>
           <a href="https://github.com/microsoft/nvx">GitHub</a><br />
           <a href="https://github.com/microsoft/nvx/releases">Releases</a><br />
           <a href={withBase('/NOTICE.txt')}>许可与归属</a>
         </div>
       </aside>
     </div>
+
+    <div class="image-lightbox" data-lightbox hidden role="dialog" aria-modal="true" aria-label="图表预览">
+      <button class="lightbox-close" type="button" data-lightbox-close>关闭 / ESC</button>
+      <img data-lightbox-image alt="" width="1" height="1" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" />
+      <p class="lightbox-caption" data-lightbox-caption></p>
+    </div>
   </main>
+
+  <script>
+    // 图表放大：移动端 SVG 文本很小，允许在独立层中查看原尺寸。
+    const diagramImages = Array.from(document.querySelectorAll<HTMLImageElement>('.prose img'));
+    const lightbox = document.querySelector<HTMLElement>('[data-lightbox]');
+    const lightboxImage = document.querySelector<HTMLImageElement>('[data-lightbox-image]');
+    const lightboxCaption = document.querySelector<HTMLElement>('[data-lightbox-caption]');
+    const lightboxClose = document.querySelector<HTMLButtonElement>('[data-lightbox-close]');
+    let lightboxOpener: HTMLImageElement | null = null;
+
+    const closeLightbox = () => {
+      if (!lightbox || lightbox.hidden) return;
+      lightbox.hidden = true;
+      document.documentElement.style.overflow = '';
+      lightboxOpener?.focus();
+      lightboxOpener = null;
+    };
+
+    const openLightbox = (image: HTMLImageElement) => {
+      if (!lightbox || !lightboxImage) return;
+      lightboxOpener = image;
+      lightboxImage.src = image.currentSrc || image.src;
+      lightboxImage.alt = image.alt;
+      if (lightboxCaption) lightboxCaption.textContent = image.alt;
+      lightbox.hidden = false;
+      document.documentElement.style.overflow = 'hidden';
+      lightboxClose?.focus();
+    };
+
+    for (const image of diagramImages) {
+      image.tabIndex = 0;
+      image.setAttribute('role', 'button');
+      image.setAttribute('aria-label', `放大查看：${image.alt || '图表'}`);
+      image.addEventListener('click', () => openLightbox(image));
+      image.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          openLightbox(image);
+        }
+      });
+    }
+
+    lightboxClose?.addEventListener('click', closeLightbox);
+    lightbox?.addEventListener('click', (event) => {
+      if (event.target === lightbox) closeLightbox();
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') closeLightbox();
+    });
+
+    // 右侧目录：只观察正文 h2/h3，避免滚动时反复强制布局。
+    const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.docs-toc a[href^="#"]'));
+    if (tocLinks.length > 0 && 'IntersectionObserver' in window) {
+      const targets = tocLinks
+        .map((link) => {
+          const id = link.getAttribute('href')?.slice(1);
+          const target = id ? document.getElementById(id) : null;
+          return target ? { link, target } : null;
+        })
+        .filter((item): item is { link: HTMLAnchorElement; target: HTMLElement } => item !== null);
+
+      const setActive = (active: HTMLElement) => {
+        for (const item of targets) item.link.classList.toggle('is-active', item.target === active);
+      };
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries
+            .filter((entry) => entry.isIntersecting)
+            .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+          if (visible[0]?.target instanceof HTMLElement) setActive(visible[0].target);
+        },
+        { rootMargin: '-18% 0px -68% 0px', threshold: [0, 1] },
+      );
+
+      for (const item of targets) observer.observe(item.target);
+      window.requestAnimationFrame(() => {
+        if (targets[0]) setActive(targets[0].target);
+      });
+    }
+  </script>
 </Base>

@@ -1,4 +1,5 @@
 ---
+// 全站页脚：紧凑的仪器铭牌，移动端保持两组链接而非长列表。
 import { withBase } from '../lib/site';
 ---
 
@@ -10,33 +11,33 @@ import { withBase } from '../lib/site';
           NVX <span aria-hidden="true"></span>
         </a>
         <p class="foot-desc">
-          超轻量微虚拟机沙箱。用硬件强制隔离运行不受信任的工作负载，一个客户机只承载一个工作负载。
+          超轻量微虚拟机沙箱。用硬件强制隔离运行不受信任的 Linux 工作负载，一台 VM 只承载一个工作负载。
         </p>
-        <p class="eyebrow eyebrow--plain">MSR Systems Research × Azure Research — Systems</p>
+        <p class="foot-tag">MSR Systems Research × Azure Research — Systems<br />Built on OpenVMM / Rust</p>
       </div>
 
-      <nav class="foot-group" aria-label="页面">
-        <h3>页面</h3>
+      <nav class="foot-group" aria-label="系统">
+        <h3>System</h3>
         <ul>
-          <li><a href={withBase('/')}>概览</a></li>
-          <li><a href={withBase('/#start')}>启动</a></li>
-          <li><a href={withBase('/#architecture')}>架构</a></li>
-          <li><a href={withBase('/#library')}>库</a></li>
+          <li><a href={withBase('/#machine')}>系统浏览台</a></li>
+          <li><a href={withBase('/#guests')}>用户态</a></li>
+          <li><a href={withBase('/#binaries')}>客户机程序</a></li>
+          <li><a href={withBase('/docs/design/')}>架构</a></li>
         </ul>
       </nav>
 
-      <nav class="foot-group" aria-label="文档">
-        <h3>文档</h3>
+      <nav class="foot-group" aria-label="手册">
+        <h3>Manual</h3>
         <ul>
-          <li><a href={withBase('/docs/')}>文档首页</a></li>
+          <li><a href={withBase('/docs/')}>手册首页</a></li>
           <li><a href={withBase('/docs/setup/')}>环境准备</a></li>
           <li><a href={withBase('/docs/run/')}>运行</a></li>
           <li><a href={withBase('/docs/usage/')}>命令行</a></li>
         </ul>
       </nav>
 
-      <nav class="foot-group" aria-label="项目资源">
-        <h3>资源</h3>
+      <nav class="foot-group" aria-label="资源">
+        <h3>Source</h3>
         <ul>
           <li><a href="https://github.com/microsoft/nvx">GitHub</a></li>
           <li><a href="https://github.com/microsoft/nvx/releases">Releases</a></li>
@@ -47,11 +48,8 @@ import { withBase } from '../lib/site';
     </div>
 
     <div class="foot-bottom">
-      <p>NVX 由 Microsoft Corporation 以 MIT License 发布。© 2026</p>
-      <p>
-        Newsreader 与 JetBrains Mono 通过 Fontsource 自托管 ·
-        <a href={withBase('/NOTICE.txt')}>查看许可</a>
-      </p>
+      <p>NVX / MICRO-VM SANDBOX · MIT LICENSE · © 2026</p>
+      <p>Archivo / Anton / JetBrains Mono · <a href={withBase('/NOTICE.txt')}>LICENSES</a></p>
     </div>
   </div>
 </footer>

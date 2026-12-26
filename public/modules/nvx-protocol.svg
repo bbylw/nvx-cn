@@ -8,61 +8,61 @@
  viewBox="0.00 0.00 269.00 275.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(18 257)">
 <title>nvx::protocol</title>
-<polygon fill="white" stroke="transparent" points="-18,18 -18,-257 251,-257 251,18 -18,18"/>
+<polygon fill="#0c0e0c" stroke="transparent" points="-18,18 -18,-257 251,-257 251,18 -18,18"/>
 <!-- nvx::protocol&#45;&gt;nvx::protocol::cmdline -->
 <g id="edge1" class="edge">
 <title>nvx::protocol&#45;&gt;nvx::protocol::cmdline</title>
-<path fill="none" stroke="#a8b8ca" d="M55.2,-130.08C67.66,-149.72 96.29,-190.7 131,-213 134.93,-215.53 139.31,-217.64 143.79,-219.41"/>
-<polygon fill="#a8b8ca" stroke="#a8b8ca" points="143.05,-221.56 149.94,-221.62 144.59,-217.28 143.05,-221.56"/>
+<path fill="none" stroke="#5d6259" d="M55.2,-130.08C67.66,-149.72 96.29,-190.7 131,-213 134.93,-215.53 139.31,-217.64 143.79,-219.41"/>
+<polygon fill="#b9b5a9" stroke="#5d6259" points="143.05,-221.56 149.94,-221.62 144.59,-217.28 143.05,-221.56"/>
 </g>
 <!-- nvx::protocol&#45;&gt;nvx::protocol::export -->
 <g id="edge2" class="edge">
 <title>nvx::protocol&#45;&gt;nvx::protocol::export</title>
-<path fill="none" stroke="#a8b8ca" d="M60.14,-130.1C75.32,-144.04 103.23,-167.83 131,-182 136.11,-184.61 141.74,-186.84 147.33,-188.73"/>
-<polygon fill="#a8b8ca" stroke="#a8b8ca" points="146.96,-190.99 153.84,-190.78 148.33,-186.65 146.96,-190.99"/>
+<path fill="none" stroke="#5d6259" d="M60.14,-130.1C75.32,-144.04 103.23,-167.83 131,-182 136.11,-184.61 141.74,-186.84 147.33,-188.73"/>
+<polygon fill="#b9b5a9" stroke="#5d6259" points="146.96,-190.99 153.84,-190.78 148.33,-186.65 146.96,-190.99"/>
 </g>
 <!-- nvx::protocol&#45;&gt;nvx::protocol::maps -->
 <g id="edge3" class="edge">
 <title>nvx::protocol&#45;&gt;nvx::protocol::maps</title>
-<path fill="none" stroke="#a8b8ca" d="M75.43,-130.06C91.45,-136.49 112.26,-144.56 131,-151 136.67,-152.95 142.74,-154.89 148.63,-156.69"/>
-<polygon fill="#a8b8ca" stroke="#a8b8ca" points="148.05,-158.89 154.93,-158.6 149.36,-154.54 148.05,-158.89"/>
+<path fill="none" stroke="#5d6259" d="M75.43,-130.06C91.45,-136.49 112.26,-144.56 131,-151 136.67,-152.95 142.74,-154.89 148.63,-156.69"/>
+<polygon fill="#b9b5a9" stroke="#5d6259" points="148.05,-158.89 154.93,-158.6 149.36,-154.54 148.05,-158.89"/>
 </g>
 <!-- nvx::protocol&#45;&gt;nvx::protocol::restore_ready -->
 <g id="edge4" class="edge">
 <title>nvx::protocol&#45;&gt;nvx::protocol::restore_ready</title>
-<path fill="none" stroke="#a8b8ca" d="M95.21,-124.64C104.54,-125.77 114.43,-126.96 124.05,-128.12"/>
-<polygon fill="#a8b8ca" stroke="#a8b8ca" points="123.93,-130.4 130.66,-128.92 124.48,-125.88 123.93,-130.4"/>
+<path fill="none" stroke="#5d6259" d="M95.21,-124.64C104.54,-125.77 114.43,-126.96 124.05,-128.12"/>
+<polygon fill="#b9b5a9" stroke="#5d6259" points="123.93,-130.4 130.66,-128.92 124.48,-125.88 123.93,-130.4"/>
 </g>
 <!-- nvx::protocol&#45;&gt;nvx::protocol::root -->
 <g id="edge5" class="edge">
 <title>nvx::protocol&#45;&gt;nvx::protocol::root</title>
-<path fill="none" stroke="#a8b8ca" d="M95.21,-113.71C112.69,-111.73 132.15,-109.53 148.11,-107.72"/>
-<polygon fill="#a8b8ca" stroke="#a8b8ca" points="148.52,-109.97 154.73,-106.97 148.01,-105.45 148.52,-109.97"/>
+<path fill="none" stroke="#5d6259" d="M95.21,-113.71C112.69,-111.73 132.15,-109.53 148.11,-107.72"/>
+<polygon fill="#b9b5a9" stroke="#5d6259" points="148.52,-109.97 154.73,-106.97 148.01,-105.45 148.52,-109.97"/>
 </g>
 <!-- nvx::protocol&#45;&gt;nvx::protocol::share -->
 <g id="edge6" class="edge">
 <title>nvx::protocol&#45;&gt;nvx::protocol::share</title>
-<path fill="none" stroke="#a8b8ca" d="M78.19,-107.89C93.84,-102.11 113.41,-95.01 131,-89 136.7,-87.05 142.79,-85.04 148.69,-83.14"/>
-<polygon fill="#a8b8ca" stroke="#a8b8ca" points="149.49,-85.27 154.99,-81.11 148.1,-80.93 149.49,-85.27"/>
+<path fill="none" stroke="#5d6259" d="M78.19,-107.89C93.84,-102.11 113.41,-95.01 131,-89 136.7,-87.05 142.79,-85.04 148.69,-83.14"/>
+<polygon fill="#b9b5a9" stroke="#5d6259" points="149.49,-85.27 154.99,-81.11 148.1,-80.93 149.49,-85.27"/>
 </g>
 <!-- nvx::protocol&#45;&gt;nvx::protocol::status -->
 <g id="edge7" class="edge">
 <title>nvx::protocol&#45;&gt;nvx::protocol::status</title>
-<path fill="none" stroke="#a8b8ca" d="M60.78,-107.88C76.19,-94.44 103.89,-71.88 131,-58 136.36,-55.25 142.29,-52.86 148.13,-50.82"/>
-<polygon fill="#a8b8ca" stroke="#a8b8ca" points="148.95,-52.94 154.4,-48.74 147.52,-48.62 148.95,-52.94"/>
+<path fill="none" stroke="#5d6259" d="M60.78,-107.88C76.19,-94.44 103.89,-71.88 131,-58 136.36,-55.25 142.29,-52.86 148.13,-50.82"/>
+<polygon fill="#b9b5a9" stroke="#5d6259" points="148.95,-52.94 154.4,-48.74 147.52,-48.62 148.95,-52.94"/>
 </g>
 <!-- nvx::protocol&#45;&gt;nvx::protocol::view -->
 <g id="edge8" class="edge">
 <title>nvx::protocol&#45;&gt;nvx::protocol::view</title>
-<path fill="none" stroke="#a8b8ca" d="M55.5,-107.92C68.22,-88.68 96.97,-49.04 131,-27 136.28,-23.58 142.35,-20.84 148.4,-18.66"/>
-<polygon fill="#a8b8ca" stroke="#a8b8ca" points="149.45,-20.71 154.91,-16.52 148.03,-16.39 149.45,-20.71"/>
+<path fill="none" stroke="#5d6259" d="M55.5,-107.92C68.22,-88.68 96.97,-49.04 131,-27 136.28,-23.58 142.35,-20.84 148.4,-18.66"/>
+<polygon fill="#b9b5a9" stroke="#5d6259" points="149.45,-20.71 154.91,-16.52 148.03,-16.39 149.45,-20.71"/>
 </g>
 <!-- nvx::protocol -->
 <g id="node1" class="node">
 <title>nvx::protocol</title>
 <g id="a_node1"><a xlink:title="nvx::protocol (pub)">
-<path fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2" d="M87.67,-130C87.67,-130 7.33,-130 7.33,-130 3.67,-130 0,-126.33 0,-122.67 0,-122.67 0,-115.33 0,-115.33 0,-111.67 3.67,-108 7.33,-108 7.33,-108 87.67,-108 87.67,-108 91.33,-108 95,-111.67 95,-115.33 95,-115.33 95,-122.67 95,-122.67 95,-126.33 91.33,-130 87.67,-130"/>
-<text text-anchor="middle" x="47.5" y="-115.6" font-family="Liberation Sans,Arial,Helvetica,sans-serif" font-size="13.00" fill="#14283f">nvx::protocol</text>
+<path fill="#1b1915" stroke="#ff4e1c" stroke-width="1.2" d="M87.67,-130C87.67,-130 7.33,-130 7.33,-130 3.67,-130 0,-126.33 0,-122.67 0,-122.67 0,-115.33 0,-115.33 0,-111.67 3.67,-108 7.33,-108 7.33,-108 87.67,-108 87.67,-108 91.33,-108 95,-111.67 95,-115.33 95,-115.33 95,-122.67 95,-122.67 95,-126.33 91.33,-130 87.67,-130"/>
+<text text-anchor="middle" x="47.5" y="-115.6" font-family="Liberation Sans,Arial,Helvetica,sans-serif" font-size="13.00" fill="#f1eee5">nvx::protocol</text>
 </a>
 </g>
 </g>
@@ -70,8 +70,8 @@
 <g id="node2" class="node">
 <title>nvx::protocol::cmdline</title>
 <g id="a_node2"><a xlink:title="nvx::protocol::cmdline (pub)">
-<path fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2" d="M206.67,-239C206.67,-239 157.33,-239 157.33,-239 153.67,-239 150,-235.33 150,-231.67 150,-231.67 150,-224.33 150,-224.33 150,-220.67 153.67,-217 157.33,-217 157.33,-217 206.67,-217 206.67,-217 210.33,-217 214,-220.67 214,-224.33 214,-224.33 214,-231.67 214,-231.67 214,-235.33 210.33,-239 206.67,-239"/>
-<text text-anchor="middle" x="182" y="-224.6" font-family="Liberation Sans,Arial,Helvetica,sans-serif" font-size="13.00" fill="#14283f">cmdline</text>
+<path fill="#1b1915" stroke="#ff4e1c" stroke-width="1.2" d="M206.67,-239C206.67,-239 157.33,-239 157.33,-239 153.67,-239 150,-235.33 150,-231.67 150,-231.67 150,-224.33 150,-224.33 150,-220.67 153.67,-217 157.33,-217 157.33,-217 206.67,-217 206.67,-217 210.33,-217 214,-220.67 214,-224.33 214,-224.33 214,-231.67 214,-231.67 214,-235.33 210.33,-239 206.67,-239"/>
+<text text-anchor="middle" x="182" y="-224.6" font-family="Liberation Sans,Arial,Helvetica,sans-serif" font-size="13.00" fill="#f1eee5">cmdline</text>
 </a>
 </g>
 </g>
@@ -79,8 +79,8 @@
 <g id="node3" class="node">
 <title>nvx::protocol::export</title>
 <g id="a_node3"><a xlink:title="nvx::protocol::export (pub)">
-<path fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2" d="M202.67,-208C202.67,-208 161.33,-208 161.33,-208 157.67,-208 154,-204.33 154,-200.67 154,-200.67 154,-193.33 154,-193.33 154,-189.67 157.67,-186 161.33,-186 161.33,-186 202.67,-186 202.67,-186 206.33,-186 210,-189.67 210,-193.33 210,-193.33 210,-200.67 210,-200.67 210,-204.33 206.33,-208 202.67,-208"/>
-<text text-anchor="middle" x="182" y="-193.6" font-family="Liberation Sans,Arial,Helvetica,sans-serif" font-size="13.00" fill="#14283f">export</text>
+<path fill="#1b1915" stroke="#ff4e1c" stroke-width="1.2" d="M202.67,-208C202.67,-208 161.33,-208 161.33,-208 157.67,-208 154,-204.33 154,-200.67 154,-200.67 154,-193.33 154,-193.33 154,-189.67 157.67,-186 161.33,-186 161.33,-186 202.67,-186 202.67,-186 206.33,-186 210,-189.67 210,-193.33 210,-193.33 210,-200.67 210,-200.67 210,-204.33 206.33,-208 202.67,-208"/>
+<text text-anchor="middle" x="182" y="-193.6" font-family="Liberation Sans,Arial,Helvetica,sans-serif" font-size="13.00" fill="#f1eee5">export</text>
 </a>
 </g>
 </g>
@@ -88,8 +88,8 @@
 <g id="node4" class="node">
 <title>nvx::protocol::maps</title>
 <g id="a_node4"><a xlink:title="nvx::protocol::maps (pub)">
-<path fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2" d="M201.67,-177C201.67,-177 162.33,-177 162.33,-177 158.67,-177 155,-173.33 155,-169.67 155,-169.67 155,-162.33 155,-162.33 155,-158.67 158.67,-155 162.33,-155 162.33,-155 201.67,-155 201.67,-155 205.33,-155 209,-158.67 209,-162.33 209,-162.33 209,-169.67 209,-169.67 209,-173.33 205.33,-177 201.67,-177"/>
-<text text-anchor="middle" x="182" y="-162.6" font-family="Liberation Sans,Arial,Helvetica,sans-serif" font-size="13.00" fill="#14283f">maps</text>
+<path fill="#1b1915" stroke="#ff4e1c" stroke-width="1.2" d="M201.67,-177C201.67,-177 162.33,-177 162.33,-177 158.67,-177 155,-173.33 155,-169.67 155,-169.67 155,-162.33 155,-162.33 155,-158.67 158.67,-155 162.33,-155 162.33,-155 201.67,-155 201.67,-155 205.33,-155 209,-158.67 209,-162.33 209,-162.33 209,-169.67 209,-169.67 209,-173.33 205.33,-177 201.67,-177"/>
+<text text-anchor="middle" x="182" y="-162.6" font-family="Liberation Sans,Arial,Helvetica,sans-serif" font-size="13.00" fill="#f1eee5">maps</text>
 </a>
 </g>
 </g>
@@ -97,8 +97,8 @@
 <g id="node5" class="node">
 <title>nvx::protocol::restore_ready</title>
 <g id="a_node5"><a xlink:title="nvx::protocol::restore_ready (pub)">
-<path fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2" d="M225.67,-146C225.67,-146 138.33,-146 138.33,-146 134.67,-146 131,-142.33 131,-138.67 131,-138.67 131,-131.33 131,-131.33 131,-127.67 134.67,-124 138.33,-124 138.33,-124 225.67,-124 225.67,-124 229.33,-124 233,-127.67 233,-131.33 233,-131.33 233,-138.67 233,-138.67 233,-142.33 229.33,-146 225.67,-146"/>
-<text text-anchor="middle" x="182" y="-131.6" font-family="Liberation Sans,Arial,Helvetica,sans-serif" font-size="13.00" fill="#14283f">restore_ready</text>
+<path fill="#1b1915" stroke="#ff4e1c" stroke-width="1.2" d="M225.67,-146C225.67,-146 138.33,-146 138.33,-146 134.67,-146 131,-142.33 131,-138.67 131,-138.67 131,-131.33 131,-131.33 131,-127.67 134.67,-124 138.33,-124 138.33,-124 225.67,-124 225.67,-124 229.33,-124 233,-127.67 233,-131.33 233,-131.33 233,-138.67 233,-138.67 233,-142.33 229.33,-146 225.67,-146"/>
+<text text-anchor="middle" x="182" y="-131.6" font-family="Liberation Sans,Arial,Helvetica,sans-serif" font-size="13.00" fill="#f1eee5">restore_ready</text>
 </a>
 </g>
 </g>
@@ -106,8 +106,8 @@
 <g id="node6" class="node">
 <title>nvx::protocol::root</title>
 <g id="a_node6"><a xlink:title="nvx::protocol::root (pub)">
-<path fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2" d="M201.67,-115C201.67,-115 162.33,-115 162.33,-115 158.67,-115 155,-111.33 155,-107.67 155,-107.67 155,-100.33 155,-100.33 155,-96.67 158.67,-93 162.33,-93 162.33,-93 201.67,-93 201.67,-93 205.33,-93 209,-96.67 209,-100.33 209,-100.33 209,-107.67 209,-107.67 209,-111.33 205.33,-115 201.67,-115"/>
-<text text-anchor="middle" x="182" y="-100.6" font-family="Liberation Sans,Arial,Helvetica,sans-serif" font-size="13.00" fill="#14283f">root</text>
+<path fill="#1b1915" stroke="#ff4e1c" stroke-width="1.2" d="M201.67,-115C201.67,-115 162.33,-115 162.33,-115 158.67,-115 155,-111.33 155,-107.67 155,-107.67 155,-100.33 155,-100.33 155,-96.67 158.67,-93 162.33,-93 162.33,-93 201.67,-93 201.67,-93 205.33,-93 209,-96.67 209,-100.33 209,-100.33 209,-107.67 209,-107.67 209,-111.33 205.33,-115 201.67,-115"/>
+<text text-anchor="middle" x="182" y="-100.6" font-family="Liberation Sans,Arial,Helvetica,sans-serif" font-size="13.00" fill="#f1eee5">root</text>
 </a>
 </g>
 </g>
@@ -115,8 +115,8 @@
 <g id="node7" class="node">
 <title>nvx::protocol::share</title>
 <g id="a_node7"><a xlink:title="nvx::protocol::share (pub)">
-<path fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2" d="M201.67,-84C201.67,-84 162.33,-84 162.33,-84 158.67,-84 155,-80.33 155,-76.67 155,-76.67 155,-69.33 155,-69.33 155,-65.67 158.67,-62 162.33,-62 162.33,-62 201.67,-62 201.67,-62 205.33,-62 209,-65.67 209,-69.33 209,-69.33 209,-76.67 209,-76.67 209,-80.33 205.33,-84 201.67,-84"/>
-<text text-anchor="middle" x="182" y="-69.6" font-family="Liberation Sans,Arial,Helvetica,sans-serif" font-size="13.00" fill="#14283f">share</text>
+<path fill="#1b1915" stroke="#ff4e1c" stroke-width="1.2" d="M201.67,-84C201.67,-84 162.33,-84 162.33,-84 158.67,-84 155,-80.33 155,-76.67 155,-76.67 155,-69.33 155,-69.33 155,-65.67 158.67,-62 162.33,-62 162.33,-62 201.67,-62 201.67,-62 205.33,-62 209,-65.67 209,-69.33 209,-69.33 209,-76.67 209,-76.67 209,-80.33 205.33,-84 201.67,-84"/>
+<text text-anchor="middle" x="182" y="-69.6" font-family="Liberation Sans,Arial,Helvetica,sans-serif" font-size="13.00" fill="#f1eee5">share</text>
 </a>
 </g>
 </g>
@@ -124,8 +124,8 @@
 <g id="node8" class="node">
 <title>nvx::protocol::status</title>
 <g id="a_node8"><a xlink:title="nvx::protocol::status (pub)">
-<path fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2" d="M202.17,-53C202.17,-53 161.83,-53 161.83,-53 158.17,-53 154.5,-49.33 154.5,-45.67 154.5,-45.67 154.5,-38.33 154.5,-38.33 154.5,-34.67 158.17,-31 161.83,-31 161.83,-31 202.17,-31 202.17,-31 205.83,-31 209.5,-34.67 209.5,-38.33 209.5,-38.33 209.5,-45.67 209.5,-45.67 209.5,-49.33 205.83,-53 202.17,-53"/>
-<text text-anchor="middle" x="182" y="-38.6" font-family="Liberation Sans,Arial,Helvetica,sans-serif" font-size="13.00" fill="#14283f">status</text>
+<path fill="#1b1915" stroke="#ff4e1c" stroke-width="1.2" d="M202.17,-53C202.17,-53 161.83,-53 161.83,-53 158.17,-53 154.5,-49.33 154.5,-45.67 154.5,-45.67 154.5,-38.33 154.5,-38.33 154.5,-34.67 158.17,-31 161.83,-31 161.83,-31 202.17,-31 202.17,-31 205.83,-31 209.5,-34.67 209.5,-38.33 209.5,-38.33 209.5,-45.67 209.5,-45.67 209.5,-49.33 205.83,-53 202.17,-53"/>
+<text text-anchor="middle" x="182" y="-38.6" font-family="Liberation Sans,Arial,Helvetica,sans-serif" font-size="13.00" fill="#f1eee5">status</text>
 </a>
 </g>
 </g>
@@ -133,8 +133,8 @@
 <g id="node9" class="node">
 <title>nvx::protocol::view</title>
 <g id="a_node9"><a xlink:title="nvx::protocol::view (pub)">
-<path fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2" d="M201.67,-22C201.67,-22 162.33,-22 162.33,-22 158.67,-22 155,-18.33 155,-14.67 155,-14.67 155,-7.33 155,-7.33 155,-3.67 158.67,0 162.33,0 162.33,0 201.67,0 201.67,0 205.33,0 209,-3.67 209,-7.33 209,-7.33 209,-14.67 209,-14.67 209,-18.33 205.33,-22 201.67,-22"/>
-<text text-anchor="middle" x="182" y="-7.6" font-family="Liberation Sans,Arial,Helvetica,sans-serif" font-size="13.00" fill="#14283f">view</text>
+<path fill="#1b1915" stroke="#ff4e1c" stroke-width="1.2" d="M201.67,-22C201.67,-22 162.33,-22 162.33,-22 158.67,-22 155,-18.33 155,-14.67 155,-14.67 155,-7.33 155,-7.33 155,-3.67 158.67,0 162.33,0 162.33,0 201.67,0 201.67,0 205.33,0 209,-3.67 209,-7.33 209,-7.33 209,-14.67 209,-14.67 209,-18.33 205.33,-22 201.67,-22"/>
+<text text-anchor="middle" x="182" y="-7.6" font-family="Liberation Sans,Arial,Helvetica,sans-serif" font-size="13.00" fill="#f1eee5">view</text>
 </a>
 </g>
 </g>

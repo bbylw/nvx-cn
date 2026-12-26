@@ -19,7 +19,8 @@ NVX 是一个超轻量微虚拟机沙箱，用硬件强制隔离运行不受信�
 
 字体：
 
-- Newsreader，SIL Open Font License 1.1。
+- Archivo，SIL Open Font License 1.1。
+- Anton，SIL Open Font License 1.1。
 - JetBrains Mono，SIL Open Font License 1.1。
 
 页面中的模块图由 cargo-modules 与 Graphviz 生成，随本软件以 MIT License 分发。

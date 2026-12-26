@@ -1,5 +1,5 @@
 ---
-// 全站基础布局：纸墨色、编辑式排版、统一的页头与页脚。
+// 全站基础布局：仪器式暗色系统、页头状态条与轻量交互。
 import '../styles/global.css';
 import SiteFooter from '../components/SiteFooter.astro';
 import { canonicalPath, withBase } from '../lib/site';
@@ -32,8 +32,8 @@ const canonical =
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
-    <meta name="color-scheme" content="light" />
-    <meta name="theme-color" content="#f1ece1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#080908" />
     <meta name="robots" content={noindex ? 'noindex,nofollow' : 'index,follow'} />
     {canonical && <link rel="canonical" href={canonical} />}
 
@@ -59,6 +59,7 @@ const canonical =
     </script>
   </head>
   <body>
+    <div class="page-progress" aria-hidden="true"><span data-page-progress></span></div>
     <a class="skip-link" href="#main">跳到主要内容</a>
     <slot />
     <SiteFooter />
@@ -117,25 +118,28 @@ const canonical =
         });
       }
 
-      // 首页章节轨：仅在大屏出现，使用滚动位置更新当前章节。
-      const railLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-section-rail] a'));
-      const railSections = railLinks
-        .map((link) => document.querySelector<HTMLElement>(link.getAttribute('href') ?? ''))
-        .filter((section): section is HTMLElement => Boolean(section));
-      if (railLinks.length && railSections.length && 'IntersectionObserver' in window) {
-        const railObserver = new IntersectionObserver(
-          (entries) => {
-            for (const entry of entries) {
-              if (!entry.isIntersecting) continue;
-              for (const link of railLinks) {
-                link.classList.toggle('is-active', link.getAttribute('href') === `#${entry.target.id}`);
-              }
-            }
-          },
-          { rootMargin: '-35% 0px -55% 0px', threshold: 0 },
-        );
-        railSections.forEach((section) => railObserver.observe(section));
-      }
+      // 顶部仪器条：滚动后加深背景，并用 transform 更新阅读进度。
+      const head = document.querySelector<HTMLElement>('[data-head]');
+      const progress = document.querySelector<HTMLElement>('[data-page-progress]');
+      let ticking = false;
+      const updateChrome = () => {
+        const y = window.scrollY;
+        if (head) head.classList.toggle('is-scrolled', y > 8);
+        if (progress) {
+          const max = document.documentElement.scrollHeight - window.innerHeight;
+          const ratio = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
+          progress.style.transform = `scaleX(${ratio})`;
+        }
+        ticking = false;
+      };
+      const requestChrome = () => {
+        if (ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(updateChrome);
+      };
+      window.addEventListener('scroll', requestChrome, { passive: true });
+      window.addEventListener('resize', requestChrome);
+      updateChrome();
     </script>
   </body>
 </html>

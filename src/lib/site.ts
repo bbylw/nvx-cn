@@ -8,7 +8,7 @@ export function withBase(path: string): string {
   return `${base.replace(/\/$/, '')}${path}`;
 }
 
-// 规范化 canonical：补尾斜杠（/docs → /docs/），根路径保持 /。
+// 规范化 canonical：补尾斜杠（/docs 规范化为 /docs/），根路径保持 /。
 export function canonicalPath(pathname: string): string {
   if (pathname.endsWith('/')) return pathname;
   const last = pathname.split('/').pop() ?? '';

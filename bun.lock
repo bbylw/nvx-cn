@@ -5,8 +5,9 @@
     "": {
       "name": "nvx-zh",
       "dependencies": {
+        "@fontsource-variable/archivo": "^6.0.0",
         "@fontsource-variable/jetbrains-mono": "6.0.0",
-        "@fontsource-variable/newsreader": "6.0.0",
+        "@fontsource/anton": "^6.0.0",
         "@tailwindcss/vite": "^4.3.5",
         "astro": "^7.5.3",
         "tailwindcss": "^4.3.5",
@@ -119,9 +120,11 @@
 
     "@emnapi/wasi-threads": ["@emnapi/wasi-threads@2.2.0", "https://registry.npmmirror.com/@emnapi/wasi-threads/-/wasi-threads-2.2.0.tgz", { "dependencies": { "tslib": "^2.4.0" } }, "sha512-JP7OYH38Q7+pyTAe14raZHLQIK7BDKbdwji+Xi3pcd/6QkJYQH3SX4wu6EplGrGJWRepoNzedfm0G3B9Z4e9Rw=="],
 
+    "@fontsource-variable/archivo": ["@fontsource-variable/archivo@6.0.0", "https://registry.npmmirror.com/@fontsource-variable/archivo/-/archivo-6.0.0.tgz", {}, "sha512-dWLt400bTsv722kvSHbtY82TljY6zreUEJijKQtJfbrR3hv9jO/xknO0wrYQegcWAe0Ymf3HGjjJ6cuAb01QyA=="],
+
     "@fontsource-variable/jetbrains-mono": ["@fontsource-variable/jetbrains-mono@6.0.0", "https://registry.npmmirror.com/@fontsource-variable/jetbrains-mono/-/jetbrains-mono-6.0.0.tgz", {}, "sha512-AT+eaG6UbSPcSRfaavnNI7qQMYWUW8lZEOM88VXM5LnTjCyIcLEkQvq8SK2/tvMpSUnBB3m40Ac6WoqhVR4eXg=="],
 
-    "@fontsource-variable/newsreader": ["@fontsource-variable/newsreader@6.0.0", "https://registry.npmmirror.com/@fontsource-variable/newsreader/-/newsreader-6.0.0.tgz", {}, "sha512-53a46pzbL3PY1V5Rnt/XktWfhitOuTCPwz/4nK8LOdGt5F+D1ttG3a9mA77YkqdTWnjiG6sYWvDFhYzJQTkVYw=="],
+    "@fontsource/anton": ["@fontsource/anton@6.0.0", "https://registry.npmmirror.com/@fontsource/anton/-/anton-6.0.0.tgz", {}, "sha512-tDtaRfby+KwubnqnTvbRBjRez1K69O2KULKBWTi1Qqn/6/lfmrNOM4uJJO/QvhffaRlXNnmGIYmNBlIn9m8maQ=="],
 
     "@img/colour": ["@img/colour@1.1.0", "https://registry.npmmirror.com/@img/colour/-/colour-1.1.0.tgz", {}, "sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ=="],
 

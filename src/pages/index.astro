@@ -1,8 +1,7 @@
 ---
-// NVX 落地页：纸墨编辑系统 + 真实启动控制台 + 系统层级叙事。
+// NVX 首页：工业仪表式的系统浏览台，而不是纵向堆叠的营销区块。
 import Base from '../layouts/Base.astro';
 import TopRow from '../components/TopRow.astro';
-import BootConsole from '../components/BootConsole.astro';
 import { withBase } from '../lib/site';
 
 const binaries = [
@@ -22,20 +21,29 @@ const guests = [
   {
     id: 'alpine',
     name: 'Alpine',
+    version: 'DEFAULT / MUSL',
     memory: '128 MiB',
-    detail: '最小、默认的交互式用户态。启动后打印 NVX-GUEST-BOOT-OK: alpine，并打开 root shell。',
+    marker: 'NVX-GUEST-BOOT-OK: alpine',
+    detail: '最小、默认的交互式用户态。启动后直接进入 root shell。',
+    command: 'nvx run --guest alpine',
   },
   {
     id: 'ubuntu',
     name: 'Ubuntu',
+    version: 'BASE 26.04.1',
     memory: '512 MiB',
-    detail: '完整 Ubuntu 用户态，运行在 NVX 内核上；不是 stock Ubuntu 内核或 systemd 虚拟机。',
+    marker: 'NVX-GUEST-BOOT-OK: ubuntu',
+    detail: '完整 Ubuntu 用户态，运行在 NVX 内核上；不启动 Ubuntu 内核或 systemd。',
+    command: 'nvx run --guest ubuntu',
   },
   {
     id: 'azurelinux',
-    name: 'Azure Linux 3.0',
+    name: 'Azure Linux',
+    version: '3.0 / CLOUD',
     memory: '512 MiB',
+    marker: 'NVX-GUEST-BOOT-OK: azurelinux',
     detail: '云原生用户态。rootfs 解包到 RAM 文件系统，上限为客户机内存的一半。',
+    command: 'nvx run --guest azurelinux',
   },
 ];
 
@@ -43,6 +51,8 @@ const docs = [
   {
     label: '使用',
     count: '07',
+    note: 'SETUP / RUN',
+    blurb: '从宿主准备到第一条命令，路径尽量短。',
     links: [
       ['环境准备', '/docs/setup/'],
       ['构建', '/docs/build/'],
@@ -54,6 +64,8 @@ const docs = [
   {
     label: '开发',
     count: '10',
+    note: 'DESIGN / SHIP',
+    blurb: '机器、设备、生命周期与每一道边界。',
     links: [
       ['架构设计', '/docs/design/'],
       ['项目结构', '/docs/project-structure/'],
@@ -64,6 +76,8 @@ const docs = [
   {
     label: '客户机',
     count: '03',
+    note: 'UBUNTU / AZURE',
+    blurb: '把 rootfs 变成可运行、可监管的工作负载。',
     links: [
       ['Ubuntu 用户态', '/docs/guests/ubuntu/'],
       ['Azure Linux 用户态', '/docs/guests/azurelinux/'],
@@ -79,407 +93,689 @@ const docs = [
 >
   <TopRow current="home" />
 
-  <div class="home-shell">
-    <main id="main">
-      <section class="container home-hero" aria-labelledby="hero-title">
-        <div class="hero-copy">
-          <p class="eyebrow hero-kicker">MSR Systems Research × Azure Research — Systems</p>
-          <h1 class="hero-title" id="hero-title">
-            把不可信的代码，
-            <span class="em">关进一台微小的机器。</span>
-          </h1>
-          <p class="hero-deck">
-            NVX 是构建于 OpenVMM 之上的超轻量微虚拟机沙箱。硬件强制隔离，单一工作负载，
-            三种 Linux 用户态。没有共享内核的妥协，也没有常驻的控制平面。
+  <main id="main">
+    <section class="mx-hero" id="top" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="hero-lead">
+          <p class="hero-kicker">
+            <span class="pulse" aria-hidden="true"></span>
+            NVX / MICRO-VM SANDBOX
+            <span class="kicker-tail">MSR × AZURE RESEARCH</span>
           </p>
+
+          <h1 class="hero-title" id="hero-title">
+            <span class="line">不可信的代码，</span>
+            <span class="line">只配拥有</span>
+            <span class="line"><em>一台机器。</em></span>
+          </h1>
+
+          <p class="hero-deck">
+            NVX 把每个不受信任的工作负载放进一台硬件虚拟化的微虚拟机。一个 NVX 内核，三种 Linux 用户态，
+            十个静态客户机程序；没有共享内核的妥协，也没有常驻的控制平面。
+          </p>
+
           <div class="hero-actions">
-            <a class="button button--solid" href="#start">开始构建</a>
-            <a class="text-link" href={withBase('/docs/')}>阅读文档</a>
+            <a class="button button--solid" href="#machine">进入系统浏览台</a>
+            <a class="text-link" href={withBase('/docs/setup/')}>从零开始</a>
           </div>
+
           <p class="hero-meta">
             <span>Rust CLI</span>
             <span>KVM · MSHV · WHP</span>
             <span>MIT License</span>
           </p>
         </div>
-        <div class="hero-console-wrap" data-reveal>
-          <BootConsole />
-        </div>
-      </section>
 
-      <div class="container" data-reveal>
-        <div class="spec-strip" aria-label="NVX 关键规格">
-          <div class="spec">
-            <span class="spec-label">客户机程序</span>
-            <span class="spec-value">10<small>STATIC</small></span>
+        <div class="hero-machine" data-unit>
+          <div class="machine-frame">
+            <div class="frame-bar">
+              <span class="frame-id">NVX / UNIT-01</span>
+              <span>ISOLATION CHAMBER</span>
+              <span class="frame-live">LIVE</span>
+            </div>
+
+            <div class="machine-stage" data-tilt>
+              <span class="machine-axis-label machine-axis-label--x">X / VCPU</span>
+              <span class="machine-axis-label machine-axis-label--y">Y / MEMORY</span>
+              <div class="machine-stack" data-stack>
+                <button
+                  class="machine-layer is-active"
+                  type="button"
+                  data-layer="3"
+                  data-name="WORKLOAD"
+                  data-kicker="L4 / UNTRUSTED"
+                  data-desc="唯一被允许运行的进程树。固定非 root 身份、无补充组、no_new_privs；VM 就是隔离边界。"
+                  aria-pressed="true"
+                >
+                  <span class="layer-top"><span class="layer-index">L4 / 04</span><span class="layer-meta">UNTRUSTED</span></span>
+                  <span class="layer-name">WORKLOAD</span>
+                  <span class="layer-bottom"><span class="layer-meta">PID TREE / 01</span><span class="layer-meta">NO NEW PRIVS</span></span>
+                </button>
+
+                <button
+                  class="machine-layer"
+                  type="button"
+                  data-layer="2"
+                  data-name="LINUX GUEST"
+                  data-kicker="L3 / GUEST"
+                  data-desc="同一个 NVX 内核启动 Alpine、Ubuntu 或 Azure Linux。nvx-init 组装 root、修复时间并监管工作负载。"
+                  aria-pressed="false"
+                >
+                  <span class="layer-top"><span class="layer-index">L3 / 03</span><span class="layer-meta">GUEST</span></span>
+                  <span class="layer-name">LINUX GUEST</span>
+                  <span class="layer-bottom"><span class="layer-meta">ALPINE / UBUNTU / AZURE</span><span class="layer-meta">NVX-INIT</span></span>
+                </button>
+
+                <button
+                  class="machine-layer"
+                  type="button"
+                  data-layer="1"
+                  data-name="OPENVMM"
+                  data-kicker="L2 / MACHINE"
+                  data-desc="OpenVMM 与 NVX machine profile 固定 CPU、内存、设备拓扑与生命周期，后端差异不泄漏到客户机。"
+                  aria-pressed="false"
+                >
+                  <span class="layer-top"><span class="layer-index">L2 / 02</span><span class="layer-meta">VMM</span></span>
+                  <span class="layer-name">OPENVMM</span>
+                  <span class="layer-bottom"><span class="layer-meta">MACHINE PROFILE</span><span class="layer-meta">TIME ABI V1</span></span>
+                </button>
+
+                <button
+                  class="machine-layer"
+                  type="button"
+                  data-layer="0"
+                  data-name="HYPERVISOR"
+                  data-kicker="L1 / HOST"
+                  data-desc="KVM、MSHV 或 WHP 提供硬件虚拟化执行边界。宿主拥有配置、策略、挂载与持久状态。"
+                  aria-pressed="false"
+                >
+                  <span class="layer-top"><span class="layer-index">L1 / 01</span><span class="layer-meta">HOST</span></span>
+                  <span class="layer-name">HYPERVISOR</span>
+                  <span class="layer-bottom"><span class="layer-meta">KVM / MSHV / WHP</span><span class="layer-meta">HARDWARE</span></span>
+                </button>
+              </div>
+              <span class="scan-line" aria-hidden="true"></span>
+            </div>
+
+            <div class="machine-readout" aria-live="polite">
+              <p class="readout-kicker" data-readout-kicker>L4 / UNTRUSTED</p>
+              <p class="readout-desc" data-readout-desc>唯一被允许运行的进程树。固定非 root 身份、无补充组、no_new_privs；VM 就是隔离边界。</p>
+            </div>
+
+            <div class="machine-control">
+              <button class="machine-boot" type="button" data-boot>运行冷启动</button>
+              <span class="boot-status" data-boot-status>STATUS / READY</span>
+            </div>
           </div>
-          <div class="spec">
-            <span class="spec-label">Linux 用户态</span>
-            <span class="spec-value">03<small>ONE KERNEL</small></span>
+
+          <div class="hero-console" data-console aria-label="NVX 启动控制台">
+            <div class="console-line is-on"><span class="prompt">$</span><span>nvx/target/release/nvx run</span></div>
+            <div class="console-line"><span class="prompt">›</span><span class="dim">kernel: build/vmlinux · initrd: build/initramfs.cpio.gz</span></div>
+            <div class="console-line"><span class="prompt">›</span><span class="dim">guest: alpine · 128 MiB · 1 vCPU</span></div>
+            <div class="console-line"><span class="prompt">›</span><span class="ok">NVX-GUEST-BOOT-OK: alpine</span></div>
+            <div class="console-line"><span class="prompt">›</span><span>root@nvx:~# <span class="dim">_</span></span></div>
           </div>
-          <div class="spec">
-            <span class="spec-label">Hypervisor</span>
-            <span class="spec-value">03<small>BACKENDS</small></span>
-          </div>
-          <div class="spec">
-            <span class="spec-label">每台 VM</span>
-            <span class="spec-value">01<small>WORKLOAD</small></span>
-          </div>
+        </div>
+
+        <div class="hero-specs" aria-label="NVX 关键规格">
+          <div class="hero-spec"><b>10</b><span>静态客户机程序</span></div>
+          <div class="hero-spec"><b>03</b><span>Linux 用户态</span></div>
+          <div class="hero-spec"><b>03</b><span>Hypervisor 后端</span></div>
+          <div class="hero-spec"><b>01</b><span>每台 VM 的工作负载</span></div>
         </div>
       </div>
+    </section>
 
-      <section class="container section" id="architecture" aria-labelledby="architecture-title">
-        <div class="section-head">
-          <p class="section-index">01 / 架构</p>
-          <h2 class="section-heading" id="architecture-title">隔离，不靠<em>约定</em>。</h2>
-          <p class="section-note">
-            不是命名空间，也不是共享内核上的资源配额。NVX 把每个工作负载放进一台由硬件虚拟化托管的微虚拟机里。
-          </p>
-        </div>
+    <section class="mx-section" id="machine" aria-labelledby="machine-title">
+      <div class="container">
+        <div class="section-cap"><strong>02 / SYSTEM EXPLORER</strong><span>四种视角，一台机器</span><span class="cap-tail">SELECT A MODE</span></div>
 
-        <div class="isolation-grid">
-          <div class="stack" data-reveal>
-            <div class="stack-row stack-row--accent">
-              <span class="stack-num">01</span>
-              <p class="stack-name">工作负载<small>唯一被允许运行的进程树</small></p>
-              <span class="stack-tag">UNTRUSTED</span>
-            </div>
-            <div class="stack-row">
-              <span class="stack-num">02</span>
-              <p class="stack-name">客户机用户态<small>Alpine / Ubuntu / Azure Linux · nvx-init</small></p>
-              <span class="stack-tag">GUEST</span>
-            </div>
-            <div class="stack-row">
-              <span class="stack-num">03</span>
-              <p class="stack-name">OpenVMM · NVX machine profile<small>固定设备拓扑 · 时间 ABI v1 · 快照与恢复</small></p>
-              <span class="stack-tag">VMM</span>
-            </div>
-            <div class="stack-row stack-row--ink">
-              <span class="stack-num">04</span>
-              <p class="stack-name">KVM / MSHV / WHP<small>硬件虚拟化提供的执行边界</small></p>
-              <span class="stack-tag">HOST</span>
-            </div>
+        <div class="explorer-grid" data-explorer>
+          <div class="explorer-tabs" role="tablist" aria-label="系统浏览模式" aria-orientation="vertical">
+            <button class="mode-tab" role="tab" id="mode-tab-boundary" aria-controls="mode-boundary" aria-selected="true" data-mode="boundary">
+              <span>01</span><b>BOUNDARY</b><small>隔离边界</small>
+            </button>
+            <button class="mode-tab" role="tab" id="mode-tab-boot" aria-controls="mode-boot" aria-selected="false" tabindex="-1" data-mode="boot">
+              <span>02</span><b>COLD BOOT</b><small>从源码到 shell</small>
+            </button>
+            <button class="mode-tab" role="tab" id="mode-tab-snapshot" aria-controls="mode-snapshot" aria-selected="false" tabindex="-1" data-mode="snapshot">
+              <span>03</span><b>SNAPSHOT</b><small>状态即产物</small>
+            </button>
+            <button class="mode-tab" role="tab" id="mode-tab-library" aria-controls="mode-library" aria-selected="false" tabindex="-1" data-mode="library">
+              <span>04</span><b>LIBRARY</b><small>机制，不是平台</small>
+            </button>
           </div>
 
-          <aside class="stack-aside" data-reveal>
-            <p class="aside-quote">
-              内核共享止于边界。<em>每一台 NVX 都是一台真正的机器。</em>
-            </p>
-            <p class="muted" style="margin-top: 18px; font-size: 0.94rem; line-height: 1.65;">
-              宿主负责配置、策略和挂载；OpenVMM 定义机器、设备与生命周期；客户机里的
-              <code class="mono">nvx-init</code> 负责启动、修复与监管。工作负载只看见一台已经为它准备好的 VM。
-            </p>
-            <ul class="fact-list">
-              <li><span>01</span><span>1、2、4 或 8 个 vCPU，固定设备拓扑与共享状态边沿中断。</span></li>
-              <li><span>02</span><span>时间 ABI v1 在启动、恢复与快照之间保持时钟契约。</span></li>
-              <li><span>03</span><span>控制台通过 <code class="mono">0x604</code> 端口与经过认证的会话连接。</span></li>
-              <li><span>04</span><span>十个静态 musl 程序，统一放在每个镜像的 <code class="mono">/sbin/nvx-*</code>。</span></li>
-            </ul>
-          </aside>
-        </div>
-      </section>
+          <div class="explorer-stage">
+            <section class="explorer-panel" id="mode-boundary" role="tabpanel" aria-labelledby="mode-tab-boundary">
+              <div class="panel-head">
+                <div>
+                  <p class="panel-kicker">01 / HARDWARE BOUNDARY</p>
+                  <h2 class="panel-title" id="machine-title">共享内核？<br />这里没有。</h2>
+                </div>
+                <p class="panel-copy">
+                  NVX 不靠命名空间或 cgroup 假装隔离。每个工作负载都在一台由 KVM、MSHV 或 WHP 托管的微虚拟机里，
+                  <strong>VM 边界就是主隔离边界</strong>；客户机内的限制只是纵深防御。
+                </p>
+              </div>
 
-      <section class="container section" id="start" aria-labelledby="start-title">
-        <div class="section-head">
-          <p class="section-index">02 / 启动</p>
-          <h2 class="section-heading" id="start-title">从源码到 <em>root shell</em>。</h2>
-          <p class="section-note">
-            用 Rust 构建 <code class="mono">nvx</code> CLI，首次运行取回宿主平台的 OpenVMM 与客户机产物。客户机与 OpenVMM 都不必在本地编译。
-          </p>
-        </div>
+              <div class="boundary-poster" aria-label="NVX 隔离层级示意">
+                <div class="boundary-outer">
+                  <span class="boundary-label">HOST / KVM · MSHV · WHP</span>
+                  <div class="boundary-vmm">
+                    <span class="boundary-label">OPENVMM / NVX MACHINE PROFILE</span>
+                    <p class="boundary-name">固定 CPU、内存、设备与生命周期</p>
+                    <div class="boundary-guest">
+                      <span class="boundary-label">LINUX GUEST / NVX KERNEL</span>
+                      <p class="boundary-name">Alpine · Ubuntu · Azure Linux</p>
+                      <div class="boundary-workload">
+                        <span class="boundary-label">L4 / UNTRUSTED</span>
+                        <p class="boundary-name">WORKLOAD</p>
+                        <p class="boundary-sub">ONE PID TREE / NO NEW PRIVS</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
 
-        <div class="start-grid">
-          <div class="run-shell" data-reveal>
-            <div class="run-tabs" role="tablist" aria-label="选择宿主平台">
-              <button class="run-tab" role="tab" aria-selected="true" aria-controls="panel-kvm" id="tab-kvm" data-run-tab="kvm">Linux / KVM</button>
-              <button class="run-tab" role="tab" aria-selected="false" aria-controls="panel-mshv" id="tab-mshv" data-run-tab="mshv">Linux / MSHV</button>
-              <button class="run-tab" role="tab" aria-selected="false" aria-controls="panel-whp" id="tab-whp" data-run-tab="whp">Windows / WHP</button>
-            </div>
+              <div class="boundary-facts">
+                <span><b>01</b> 1 / 2 / 4 / 8 vCPU</span>
+                <span><b>02</b> 时间 ABI v1</span>
+                <span><b>03</b> 固定 virtio-mmio 拓扑</span>
+                <span><b>04</b> 无 ACPI / 无 PCI 枚举</span>
+              </div>
+            </section>
 
-            <div class="run-panel" id="panel-kvm" role="tabpanel" aria-labelledby="tab-kvm">
-              <p class="step-label"><span>01</span> 克隆并构建 CLI</p>
-              <div class="cmd">
-                <button class="copy-btn" type="button" data-copy="#cmd-kvm">复制</button>
-                <code id="cmd-kvm">git clone https://github.com/microsoft/nvx.git &amp;&amp; cd nvx
+            <section class="explorer-panel" id="mode-boot" role="tabpanel" aria-labelledby="mode-tab-boot" hidden>
+              <div class="panel-head">
+                <div>
+                  <p class="panel-kicker">02 / COLD BOOT</p>
+                  <h2 class="panel-title">一条命令，<br />进入 root shell。</h2>
+                </div>
+                <p class="panel-copy">
+                  需要 Git 与 Rust。首次运行会取回宿主平台的预构建 NVX 包，客户机与 OpenVMM 都不必在本地编译。
+                  构建一次，之后直接运行。
+                </p>
+              </div>
+
+              <div class="boot-layout">
+                <div class="boot-console-wrap">
+                  <div class="platform-switch" role="tablist" aria-label="选择宿主平台">
+                    <button type="button" role="tab" id="platform-kvm" aria-controls="boot-terminal" aria-selected="true" data-platform="kvm">LINUX / KVM</button>
+                    <button type="button" role="tab" id="platform-mshv" aria-controls="boot-terminal" aria-selected="false" tabindex="-1" data-platform="mshv">LINUX / MSHV</button>
+                    <button type="button" role="tab" id="platform-whp" aria-controls="boot-terminal" aria-selected="false" tabindex="-1" data-platform="whp">WINDOWS / WHP</button>
+                  </div>
+                  <div class="terminal" id="boot-terminal" role="tabpanel" aria-label="平台启动命令" tabindex="0">
+                    <div class="terminal-bar"><span>bash / zsh</span><span data-platform-label>KVM / /dev/kvm</span></div>
+                    <pre class="terminal-code"><span class="prompt">$ </span><code id="boot-code">git clone https://github.com/microsoft/nvx.git &amp;&amp; cd nvx
 cargo build --release --locked --features cli \
-  --manifest-path nvx/Cargo.toml --target-dir nvx/target</code>
+  --manifest-path nvx/Cargo.toml --target-dir nvx/target
+nvx/target/release/nvx run</code></pre>
+                    <div class="terminal-actions">
+                      <span>FIRST RUN FETCHES THE PLATFORM PACKAGE</span>
+                      <button class="copy-btn" type="button" data-copy="#boot-code">复制</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <ol class="boot-steps">
+                    <li><b>01</b><p><strong>Git 与 Rust</strong>用 rustup 安装 Rust，它会一并安装 Cargo。</p></li>
+                    <li><b>02</b><p><strong>构建 CLI</strong><code>nvx</code> 是静态 Linux 可执行文件；Windows 上生成 <code>nvx.exe</code>。</p></li>
+                    <li><b>03</b><p><strong>启动并退出</strong>看到 <code>NVX-GUEST-BOOT-OK</code> 后，用 <code>/sbin/nvx-exit 0</code> 退出。</p></li>
+                  </ol>
+                  <p class="boot-note">拉取新提交后运行 <code>nvx download</code>。没有 Rust 时，也可以解压 development release，直接运行 <code>bin/nvx</code>。</p>
+                  <a class="text-link" href={withBase('/docs/setup/')}>环境准备</a>
+                </div>
               </div>
-              <p class="step-label"><span>02</span> 启动微虚拟机</p>
-              <div class="cmd">
-                <button class="copy-btn" type="button" data-copy="#run-kvm">复制</button>
-                <code id="run-kvm">nvx/target/release/nvx run</code>
+            </section>
+
+            <section class="explorer-panel" id="mode-snapshot" role="tabpanel" aria-labelledby="mode-tab-snapshot" hidden>
+              <div class="panel-head">
+                <div>
+                  <p class="panel-kicker">03 / SNAPSHOT</p>
+                  <h2 class="panel-title">状态不是日志。<br />是一份产物。</h2>
+                </div>
+                <p class="panel-copy">
+                  捕获后的快照不可变，包含客户机 RAM、设备状态与恢复所需的契约。恢复重建进程本地资源，
+                  客户机把停机时间计入时钟，然后才报告 Ready。
+                </p>
               </div>
-            </div>
 
-            <div class="run-panel" id="panel-mshv" role="tabpanel" aria-labelledby="tab-mshv" hidden>
-              <p class="step-label"><span>01</span> 克隆并构建 CLI</p>
-              <div class="cmd">
-                <button class="copy-btn" type="button" data-copy="#cmd-mshv">复制</button>
-                <code id="cmd-mshv">git clone https://github.com/microsoft/nvx.git &amp;&amp; cd nvx
-cargo build --release --locked --features cli \
-  --manifest-path nvx/Cargo.toml --target-dir nvx/target</code>
+              <div class="snapshot-layout">
+                <div>
+                  <div class="snapshot-visual">
+                    <div class="snapshot-planes" data-snapshot-planes>
+                      <div class="snap-plane"></div>
+                      <div class="snap-plane"></div>
+                      <div class="snap-plane"></div>
+                      <div class="snap-plane"></div>
+                      <div class="snap-plane"></div>
+                    </div>
+                    <div class="snapshot-readout">
+                      <span>KEY + RAM + DEVICES</span>
+                      <strong data-snapshot-state>LIVE / NOT CAPTURED</strong>
+                    </div>
+                  </div>
+                  <div class="snapshot-controls">
+                    <button class="snapshot-btn" type="button" data-snapshot="capture">CAPTURE</button>
+                    <button class="snapshot-btn" type="button" data-snapshot="restore">RESTORE</button>
+                  </div>
+                </div>
+
+                <ul class="snapshot-notes">
+                  <li><b>01</b><span><strong>不可变目录</strong> <code>key.bin</code>、<code>snapshot.json</code> 与 <code>openvmm/</code> 组成严格快照。</span></li>
+                  <li><b>02</b><span><strong>边界明确才发布</strong> 超时或边界不确定时不会写入成功快照。</span></li>
+                  <li><b>03</b><span><strong>恢复先准入</strong> 运行时身份、后端、镜像容量与内存范围全部匹配才继续。</span></li>
+                  <li><b>04</b><span><strong>时间可修复</strong> 恢复后的停机时间计入启动时间与墙钟，单调时间从捕获点继续。</span></li>
+                </ul>
               </div>
-              <p class="step-label"><span>02</span> 选择 MSHV 启动</p>
-              <div class="cmd">
-                <button class="copy-btn" type="button" data-copy="#run-mshv">复制</button>
-                <code id="run-mshv">nvx/target/release/nvx run --hypervisor mshv</code>
+            </section>
+
+            <section class="explorer-panel" id="mode-library" role="tabpanel" aria-labelledby="mode-tab-library" hidden>
+              <div class="panel-head">
+                <div>
+                  <p class="panel-kicker">04 / LIBRARY</p>
+                  <h2 class="panel-title">机制归 NVX。<br />状态归调用方。</h2>
+                </div>
+                <p class="panel-copy">
+                  <code>nvx</code> 库不维护沙箱存储、不做镜像检查，也不替调用方保存策略。它返回可验证的进程、
+                  连接与快照类型；冷启动、恢复和重新附着都由调用方用自己的 I/O 驱动。
+                </p>
               </div>
-            </div>
 
-            <div class="run-panel" id="panel-whp" role="tabpanel" aria-labelledby="tab-whp" hidden>
-              <p class="step-label"><span>01</span> 克隆并构建 CLI</p>
-              <div class="cmd">
-                <button class="copy-btn" type="button" data-copy="#cmd-whp">复制</button>
-                <code id="cmd-whp">git clone https://github.com/microsoft/nvx.git; Set-Location nvx
-cargo build --release --locked --features cli `
-    --manifest-path nvx/Cargo.toml --target-dir nvx/target</code>
-              </div>
-              <p class="step-label"><span>02</span> 启动微虚拟机</p>
-              <div class="cmd">
-                <button class="copy-btn" type="button" data-copy="#run-whp">复制</button>
-                <code id="run-whp">nvx\target\release\nvx.exe run</code>
-              </div>
-            </div>
-          </div>
-
-          <aside data-reveal>
-            <ol class="start-notes">
-              <li><b>01</b><p><strong>Git 与 Rust。</strong>用 rustup 安装 Rust，它会一并安装 Cargo。构建只需要一次。</p></li>
-              <li><b>02</b><p><strong>首次运行取回产物。</strong>发布包包含内核、initramfs 和 OpenVMM；拉取新提交后用 <code class="mono">nvx download</code> 更新。</p></li>
-              <li><b>03</b><p><strong>退出客户机。</strong>运行 <code class="mono">/sbin/nvx-exit 0</code>，以干净状态结束 VM。</p></li>
-            </ol>
-            <p class="start-footnote">
-              Windows 10 及以上自带 <code class="mono">curl</code> 与 <code class="mono">tar</code>。也可以解压 development release，直接运行其中的 <code class="mono">bin/nvx</code>，无需 Rust。
-            </p>
-            <a class="text-link" href={withBase('/docs/setup/')}>查看环境准备</a>
-          </aside>
-        </div>
-      </section>
-
-      <section class="container section" id="guests" aria-labelledby="guests-title">
-        <div class="section-head">
-          <p class="section-index">03 / 用户态</p>
-          <h2 class="section-heading" id="guests-title">三个用户态，<em>同一个内核</em>。</h2>
-          <p class="section-note">
-            用同一个 NVX 内核启动 Alpine、Ubuntu 或 Azure Linux。选择用户态不会改变设备 ABI，也不改变工作负载的隔离边界。
-          </p>
-        </div>
-
-        <div class="guest-table" data-guest-table data-reveal>
-          {
-            guests.map((guest, index) => (
-              <button
-                type="button"
-                class="guest-row"
-                data-guest-row={guest.id}
-                data-guest-memory-size={guest.memory}
-                aria-pressed={index === 0 ? 'true' : 'false'}
-              >
-                <span class="guest-index">{String(index + 1).padStart(2, '0')}</span>
-                <span class="guest-name">{guest.name}</span>
-                <span class="guest-mem">{guest.memory} 默认</span>
-                <span class="guest-detail">{guest.detail}</span>
-              </button>
-            ))
-          }
-        </div>
-        <p class="guest-token-line">
-          <span>当前选择：<strong data-guest-selection>alpine</strong> · <span data-guest-memory>128 MiB</span></span>
-          <span>启动后使用 <code class="mono">--guest ubuntu</code> 或 <code class="mono">--guest azurelinux</code> 切换</span>
-        </p>
-      </section>
-
-      <section class="container section" id="binaries" aria-labelledby="binaries-title">
-        <div class="section-head">
-          <p class="section-index">04 / 客户机程序</p>
-          <h2 class="section-heading" id="binaries-title">十个程序，<em>写进镜像</em>。</h2>
-          <p class="section-note">
-            每个镜像在 <code class="mono">/sbin/nvx-*</code> 放同一组静态 musl 程序。它们是客户机与宿主之间的最小契约，也是 NVX 可检查、可替换的接口面。
-          </p>
-        </div>
-
-        <div class="binary-grid" data-reveal>
-          {
-            binaries.map(([name, description], index) => (
-              <div class="binary-item">
-                <span class="binary-num">{String(index + 1).padStart(2, '0')}</span>
-                <span class="binary-name">/sbin/{name}</span>
-                <span class="binary-desc">{description}</span>
-              </div>
-            ))
-          }
-        </div>
-      </section>
-
-      <section class="container section" id="library" aria-labelledby="library-title">
-        <div class="section-head">
-          <p class="section-index">05 / 库</p>
-          <h2 class="section-heading" id="library-title">一个库，<em>而不是控制平面</em>。</h2>
-          <p class="section-note">
-            <code class="mono">nvx</code> 库只保留机制：配置、启动、快照、恢复、认证连接与客户机侧协作。持久状态、镜像检查和策略都由调用方拥有。
-          </p>
-        </div>
-
-        <div class="library-band" data-reveal>
-          <div class="library-copy">
-            <h3>让程序自己决定<br /><span class="serif-italic accent">what to keep.</span></h3>
-            <p>
-              NVX 的库不维护沙箱存储、不做镜像检查，也不替调用方保存状态。它返回可验证的进程、连接和快照类型；
-              冷启动、恢复与重启后的重新附着，都由调用方用自己的 I/O 驱动。
-            </p>
-            <a class="text-link" href={withBase('/docs/library/')}>阅读库指南</a>
-          </div>
-          <div class="code-card">
-            <div class="code-card-head">
-              <span>src/main.rs</span>
-              <span>nvx · host</span>
-            </div>
-            <pre><code><span class="c-keyword">use</span> nvx::host::&#123;config::VmConfig, runtime::Runtime, vm&#125;;
+              <div class="library-layout">
+                <div class="code-window">
+                  <div class="code-window-bar"><span>src/main.rs</span><span>nvx / host</span></div>
+                  <pre><code><span class="c-keyword">use</span> nvx::host::&#123;config::VmConfig, runtime::Runtime, vm&#125;;
 
 <span class="c-comment">// 调用方拥有目录、状态与策略</span>
 <span class="c-keyword">let</span> prepared = vm::<span class="c-fn">create</span>(&amp;runtime, &amp;config, <span class="c-type">None</span>, &amp;dir)?;
 <span class="c-keyword">let</span> launched = vm::<span class="c-fn">spawn</span>(prepared)?;
 <span class="c-keyword">let</span> connection = launched.<span class="c-fn">connect</span>(deadline)?;</code></pre>
-          </div>
-        </div>
-      </section>
+                </div>
 
-      <section class="container section" id="lineage" aria-labelledby="lineage-title">
-        <div class="section-head">
-          <p class="section-index">06 / 谱系</p>
-          <h2 class="section-heading" id="lineage-title">研究系统，<em>做成产品</em>。</h2>
-          <p class="section-note">
-            由微软研究院系统研究组与 Azure 系统研究院联合开发，建立在 Nanvix 的研究成果之上，并以 OpenVMM 作为机器与设备的实现基础。
-          </p>
-        </div>
-
-        <div class="lineage" data-reveal>
-          <div class="lineage-item">
-            <span class="lineage-role">研究</span>
-            <p class="lineage-name">MSR Systems Research Group<small>系统研究组</small></p>
-          </div>
-          <div class="lineage-item">
-            <span class="lineage-role">研究</span>
-            <p class="lineage-name">Azure Research — Systems<small>Azure 系统研究院</small></p>
-          </div>
-          <div class="lineage-item">
-            <span class="lineage-role">基础</span>
-            <p class="lineage-name">Nanvix<small>微内核与系统研究</small></p>
-          </div>
-          <div class="lineage-item">
-            <span class="lineage-role">实现</span>
-            <p class="lineage-name">OpenVMM<small>机器配置与虚拟设备</small></p>
-          </div>
-        </div>
-      </section>
-
-      <section class="container section" id="docs" aria-labelledby="docs-title">
-        <div class="section-head">
-          <p class="section-index">07 / 文档</p>
-          <h2 class="section-heading" id="docs-title">文档，<em>按系统的层次</em>。</h2>
-          <p class="section-note">
-            从准备宿主到读懂信任边界，按你正在做的事情进入。所有命令、选项和 API 名称保持与实现一致。
-          </p>
-        </div>
-
-        <div class="docs-preview" data-reveal>
-          {
-            docs.map((column) => (
-              <div class="docs-column">
-                <p class="docs-column-head">
-                  <span>{column.label}</span>
-                  <b>{column.count}</b>
-                </p>
-                <ul class="docs-list">
-                  {column.links.map(([label, href]) => (
-                    <li>
-                      <a href={withBase(href)}>
-                        {label}
-                        <span>READ</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
+                <div class="ownership">
+                  <div class="own-block">
+                    <h4>Caller owns</h4>
+                    <ul>
+                      <li><b>state directory</b> / sandbox store</li>
+                      <li><b>image checks</b> / policy</li>
+                      <li><b>network &amp; mounts</b> / lifetime</li>
+                      <li><b>I/O</b> / persistence</li>
+                    </ul>
+                  </div>
+                  <div class="own-block">
+                    <h4>nvx provides</h4>
+                    <ul>
+                      <li><b>vm::create / spawn</b></li>
+                      <li><b>Snapshot / RestoreMachine</b></li>
+                      <li><b>authenticated control session</b></li>
+                      <li><b>guest-side coordination</b></li>
+                    </ul>
+                  </div>
+                </div>
               </div>
+              <a class="text-link library-link" href={withBase('/docs/library/')}>阅读库指南</a>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mx-section" id="guests" aria-labelledby="guests-title">
+      <div class="container">
+        <div class="section-cap"><strong>03 / USERLAND BAY</strong><span>一个内核，三种用户态</span><span class="cap-tail">INSERT A CARTRIDGE</span></div>
+
+        <div class="guest-rack" role="radiogroup" aria-label="选择 Linux 用户态">
+          {
+            guests.map((guest, index) => (
+              <button
+                class="cartridge"
+                type="button"
+                role="radio"
+                aria-checked={index === 0 ? 'true' : 'false'}
+                tabindex={index === 0 ? 0 : -1}
+                data-guest={guest.id}
+                data-guest-name={guest.name}
+                data-guest-memory={guest.memory}
+                data-guest-marker={guest.marker}
+                data-guest-detail={guest.detail}
+                data-guest-command={guest.command}
+              >
+                <span class="cart-top"><span>0{index + 1} / GUEST</span><span>{index === 0 ? 'DEFAULT' : 'OPTIONAL'}</span></span>
+                <span class="cart-name">{guest.name}<small class="cart-version">{guest.version}</small></span>
+                <span class="cart-map" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                <span class="cart-spec"><span>{guest.memory}</span><span>NVX KERNEL</span></span>
+                <span class="cart-notch" aria-hidden="true"></span>
+              </button>
             ))
           }
         </div>
-      </section>
 
-      <section class="container closing">
-        <div class="closing-inner" data-reveal>
-          <div>
-            <p class="eyebrow">下一步</p>
-            <h2>把下一个不受信任的负载，<em>放进 NVX</em>。</h2>
-            <p>一台微虚拟机，一个工作负载，一条清晰的边界。从克隆代码库开始。</p>
+        <div class="guest-slot" aria-live="polite">
+          <div class="slot-screen">
+            <p class="slot-marker" data-slot-marker>NVX-GUEST-BOOT-OK: alpine</p>
+            <p class="slot-line"><span>USERLAND</span><strong data-slot-name>Alpine</strong></p>
+            <p class="slot-line"><span>MEMORY</span><strong data-slot-memory>128 MiB</strong></p>
+            <p class="slot-line"><span>DETAIL</span><strong data-slot-detail>最小、默认的交互式用户态。启动后直接进入 root shell。</strong></p>
           </div>
-          <div class="closing-side">
-            <p class="eyebrow">START HERE</p>
-            <div class="hero-actions" style="margin-top: 0;">
-              <a class="button button--solid" href="https://github.com/microsoft/nvx">获取 NVX</a>
-              <a class="button button--ghost" href={withBase('/docs/setup/')}>环境准备</a>
+          <div class="slot-command">
+            <div>
+              <span class="slot-command-label">Switch cartridge / CLI</span>
+              <code id="guest-command">nvx run --guest alpine</code>
             </div>
+            <button class="copy-btn" type="button" data-copy="#guest-command">复制命令</button>
           </div>
         </div>
-      </section>
-    </main>
-  </div>
+      </div>
+    </section>
 
-  <nav class="section-rail" data-section-rail aria-label="页面章节">
-    <a href="#architecture">01 架构</a>
-    <a href="#start">02 启动</a>
-    <a href="#guests">03 用户态</a>
-    <a href="#binaries">04 程序</a>
-    <a href="#library">05 库</a>
-    <a href="#docs">06 文档</a>
-  </nav>
+    <section class="mx-section" id="binaries" aria-labelledby="binaries-title">
+      <div class="container">
+        <div class="section-cap"><strong>04 / GUEST PINOUT</strong><span>十个程序，写进镜像</span><span class="cap-tail">/SBIN/NVX-*</span></div>
+
+        <div class="chip-layout">
+          <div class="chip" aria-label="十个 NVX 客户机程序">
+            <div class="chip-pins chip-pins--left">
+              {
+                binaries.slice(0, 5).map(([name, desc], index) => (
+                  <button
+                    class={index === 0 ? 'pin is-active' : 'pin'}
+                    type="button"
+                    data-binary-index={index}
+                    data-binary-name={`/sbin/${name}`}
+                    data-binary-desc={desc}
+                  >{name}</button>
+                ))
+              }
+            </div>
+
+            <div class="chip-die" aria-hidden="true">
+              <span class="die-brand">NVX</span>
+              <span class="die-sub">GUEST ROOTFS</span>
+              <span class="die-count">10</span>
+              <span class="die-label">STATIC / MUSL</span>
+            </div>
+
+            <div class="chip-pins chip-pins--right">
+              {
+                binaries.slice(5).map(([name, desc], index) => (
+                  <button
+                    class="pin"
+                    type="button"
+                    data-binary-index={index + 5}
+                    data-binary-name={`/sbin/${name}`}
+                    data-binary-desc={desc}
+                  >{name}</button>
+                ))
+              }
+            </div>
+          </div>
+
+          <aside class="chip-readout" aria-live="polite">
+            <p class="binary-index" data-binary-index-label>01 / 10 · CLIENT CONTRACT</p>
+            <h2 class="binary-name" id="binaries-title" data-binary-name>/sbin/nvx-init</h2>
+            <p class="binary-desc" data-binary-desc>PID 1 与分层 root 的组装。</p>
+            <p class="binary-meta"><span>STATIC</span><span>MUSL</span><span>/SBIN</span></p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="mx-section" id="docs" aria-labelledby="docs-title">
+      <div class="container">
+        <div class="section-cap"><strong>05 / MANUAL</strong><span>按系统的层次阅读</span><span class="cap-tail">20 DOCUMENTS</span></div>
+        <div class="manual-preview">
+          {
+            docs.map((column, index) => (
+              <article class="manual-volume">
+                <div class="volume-spine">VOL. 0{index + 1}</div>
+                <div class="volume-body">
+                  <div class="volume-head">
+                    <h2 class="volume-label" id={index === 0 ? 'docs-title' : undefined}>{column.label}</h2>
+                    <span class="volume-count">{column.count}</span>
+                  </div>
+                  <p class="volume-blurb">{column.blurb}</p>
+                  <ul class="volume-list">
+                    {column.links.map(([label, href]) => (
+                      <li><a href={withBase(href)}>{label}<span>READ</span></a></li>
+                    ))}
+                  </ul>
+                  <div class="volume-foot"><span>{column.note}</span><a href={withBase('/docs/')}>INDEX</a></div>
+                </div>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="outro" aria-labelledby="outro-title">
+      <div class="container outro-grid">
+        <div>
+          <p class="outro-kicker">06 / READY TO ISOLATE</p>
+          <h2 id="outro-title">PUT IT<br /><em>IN A BOX.</em></h2>
+          <p class="outro-copy">把下一个不可信负载，放进一台真正的机器。克隆代码库，构建 CLI，然后运行。</p>
+        </div>
+        <div class="outro-side">
+          <div class="hero-actions" style="margin-top: 0;">
+            <a class="button button--solid" href="https://github.com/microsoft/nvx">获取 NVX</a>
+            <a class="button button--ghost" href={withBase('/docs/')}>打开手册</a>
+          </div>
+          <div class="outro-serial"><span>NVX / 2026</span><span>MIT</span><span>MSR × AZURE</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
 
   <script>
-    // 平台标签页：键盘左右方向键也能切换。
-    const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-run-tab]'));
-    const panels = Array.from(document.querySelectorAll<HTMLElement>('[role="tabpanel"]'));
-    const selectTab = (name: string) => {
-      for (const tab of tabs) {
-        const active = tab.dataset.runTab === name;
-        tab.setAttribute('aria-selected', String(active));
-        tab.tabIndex = active ? 0 : -1;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // 3D 剖面的层选择与读数。
+    const stack = document.querySelector<HTMLElement>('[data-stack]');
+    const layers = Array.from(document.querySelectorAll<HTMLButtonElement>('.machine-layer'));
+    const readoutKicker = document.querySelector<HTMLElement>('[data-readout-kicker]');
+    const readoutDesc = document.querySelector<HTMLElement>('[data-readout-desc]');
+    const selectLayer = (layer: HTMLButtonElement) => {
+      for (const item of layers) {
+        const active = item === layer;
+        item.classList.toggle('is-active', active);
+        item.setAttribute('aria-pressed', String(active));
       }
-      for (const panel of panels) {
-        panel.hidden = panel.id !== `panel-${name}`;
-      }
+      if (readoutKicker) readoutKicker.textContent = layer.dataset.kicker ?? '';
+      if (readoutDesc) readoutDesc.textContent = layer.dataset.desc ?? '';
     };
-    for (const tab of tabs) {
-      tab.addEventListener('click', () => selectTab(tab.dataset.runTab ?? 'kvm'));
-      tab.addEventListener('keydown', (event) => {
-        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-        event.preventDefault();
-        const index = tabs.indexOf(tab);
-        const next = tabs[(index + (event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
-        next.focus();
-        selectTab(next.dataset.runTab ?? 'kvm');
+    for (const layer of layers) {
+      layer.addEventListener('mouseenter', () => selectLayer(layer));
+      layer.addEventListener('focus', () => selectLayer(layer));
+      layer.addEventListener('click', () => selectLayer(layer));
+    }
+
+    // 指针轻微倾斜：只在精确指针设备上启用，并限制幅度。
+    const tilt = document.querySelector<HTMLElement>('[data-tilt]');
+    if (tilt && stack && window.matchMedia('(pointer: fine)').matches && !reducedMotion) {
+      let raf = 0;
+      let targetX = 0;
+      let targetZ = 0;
+      const apply = () => {
+        stack.style.setProperty('--tilt-x', `${targetX.toFixed(2)}deg`);
+        stack.style.setProperty('--tilt-z', `${targetZ.toFixed(2)}deg`);
+        raf = 0;
+      };
+      tilt.addEventListener('pointermove', (event) => {
+        const rect = tilt.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width - 0.5;
+        const y = (event.clientY - rect.top) / rect.height - 0.5;
+        targetX = 4 - y * 5;
+        targetZ = -2 + x * 4;
+        if (!raf) raf = window.requestAnimationFrame(apply);
+      });
+      tilt.addEventListener('pointerleave', () => {
+        targetX = 4;
+        targetZ = -2;
+        if (!raf) raf = window.requestAnimationFrame(apply);
       });
     }
-    selectTab('kvm');
 
-    // 用户态选择：与首屏控制台使用同一套 token 语义，但保持独立交互。
-    const guestTable = document.querySelector<HTMLElement>('[data-guest-table]');
-    if (guestTable) {
-      const rows = Array.from(guestTable.querySelectorAll<HTMLButtonElement>('[data-guest-row]'));
-      const selection = document.querySelector<HTMLElement>('[data-guest-selection]');
-      const memory = document.querySelector<HTMLElement>('[data-guest-memory]');
-      const chooseGuest = (name: string) => {
-        const active = rows.find((row) => row.dataset.guestRow === name) ?? rows[0];
-        if (!active) return;
-        for (const row of rows) {
-          row.setAttribute('aria-pressed', String(row === active));
+    // 冷启动序列：让剖面逐层点亮，控制台逐行出现。
+    const boot = document.querySelector<HTMLButtonElement>('[data-boot]');
+    const bootStatus = document.querySelector<HTMLElement>('[data-boot-status]');
+    const consoleLines = Array.from(document.querySelectorAll<HTMLElement>('.console-line'));
+    let booting = false;
+    if (boot) {
+      boot.addEventListener('click', () => {
+        if (booting) return;
+        booting = true;
+        boot.disabled = true;
+        boot.textContent = '启动中';
+        if (bootStatus) {
+          bootStatus.textContent = 'STATUS / PROBING HOST';
+          bootStatus.classList.add('is-hot');
         }
-        if (selection) selection.textContent = name;
-        if (memory) memory.textContent = active.dataset.guestMemorySize ?? '';
-      };
-      for (const row of rows) {
-        row.addEventListener('click', () => chooseGuest(row.dataset.guestRow ?? 'alpine'));
+        for (const line of consoleLines) line.classList.remove('is-on');
+        for (const layer of layers) layer.classList.remove('is-live');
+        const step = reducedMotion ? 40 : 280;
+        consoleLines.forEach((line, index) => {
+          window.setTimeout(() => line.classList.add('is-on'), index * step);
+        });
+        layers
+          .slice()
+          .reverse()
+          .forEach((layer, index) => {
+            window.setTimeout(() => layer.classList.add('is-live'), 260 + index * 210);
+          });
+        window.setTimeout(() => {
+          if (bootStatus) bootStatus.textContent = 'STATUS / ISOLATED';
+          boot.textContent = '再次冷启动';
+          boot.disabled = false;
+          booting = false;
+        }, reducedMotion ? 120 : 1600);
+      });
+    }
+
+    // 系统浏览台：纵向 tab 支持方向键、Home 与 End。
+    const modes = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-mode]'));
+    const panels = Array.from(document.querySelectorAll<HTMLElement>('.explorer-panel'));
+    const selectMode = (name: string) => {
+      for (const mode of modes) {
+        const active = mode.dataset.mode === name;
+        mode.setAttribute('aria-selected', String(active));
+        mode.tabIndex = active ? 0 : -1;
       }
-      chooseGuest('alpine');
+      for (const panel of panels) panel.hidden = panel.id !== `mode-${name}`;
+    };
+    modes.forEach((mode, index) => {
+      mode.addEventListener('click', () => selectMode(mode.dataset.mode ?? 'boundary'));
+      mode.addEventListener('keydown', (event) => {
+        let next = index;
+        if (event.key === 'ArrowDown' || event.key === 'ArrowRight') next = (index + 1) % modes.length;
+        else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') next = (index - 1 + modes.length) % modes.length;
+        else if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = modes.length - 1;
+        else return;
+        event.preventDefault();
+        modes[next].focus();
+        selectMode(modes[next].dataset.mode ?? 'boundary');
+      });
+    });
+
+    // 平台切换：命令行与标签同步变化。
+    const platformCode: Record<string, string> = {
+      kvm: `git clone https://github.com/microsoft/nvx.git && cd nvx\ncargo build --release --locked --features cli \\\n  --manifest-path nvx/Cargo.toml --target-dir nvx/target\nnvx/target/release/nvx run`,
+      mshv: `git clone https://github.com/microsoft/nvx.git && cd nvx\ncargo build --release --locked --features cli \\\n  --manifest-path nvx/Cargo.toml --target-dir nvx/target\nnvx/target/release/nvx run --hypervisor mshv`,
+      whp: `git clone https://github.com/microsoft/nvx.git; Set-Location nvx\ncargo build --release --locked --features cli \`\n    --manifest-path nvx/Cargo.toml --target-dir nvx/target\nnvx\\target\\release\\nvx.exe run`,
+    };
+    const platformLabels: Record<string, string> = {
+      kvm: 'KVM / /dev/kvm',
+      mshv: 'MSHV / /dev/mshv',
+      whp: 'WHP / WINDOWS HYPERVISOR',
+    };
+    const platformButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-platform]'));
+    const bootCode = document.querySelector<HTMLElement>('#boot-code');
+    const platformLabel = document.querySelector<HTMLElement>('[data-platform-label]');
+    const selectPlatform = (name: string) => {
+      for (const button of platformButtons) {
+        const active = button.dataset.platform === name;
+        button.setAttribute('aria-selected', String(active));
+        button.tabIndex = active ? 0 : -1;
+      }
+      if (bootCode) bootCode.textContent = platformCode[name] ?? platformCode.kvm;
+      if (platformLabel) platformLabel.textContent = platformLabels[name] ?? platformLabels.kvm;
+    };
+    platformButtons.forEach((button, index) => {
+      button.addEventListener('click', () => selectPlatform(button.dataset.platform ?? 'kvm'));
+      button.addEventListener('keydown', (event) => {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        const next = (index + (event.key === 'ArrowRight' ? 1 : platformButtons.length - 1)) % platformButtons.length;
+        platformButtons[next].focus();
+        selectPlatform(platformButtons[next].dataset.platform ?? 'kvm');
+      });
+    });
+
+    // 快照面板：捕获与恢复是真实可见的状态切换。
+    const snapshotPlanes = document.querySelector<HTMLElement>('[data-snapshot-planes]');
+    const snapshotState = document.querySelector<HTMLElement>('[data-snapshot-state]');
+    const snapshotButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-snapshot]'));
+    for (const button of snapshotButtons) {
+      button.addEventListener('click', () => {
+        const capture = button.dataset.snapshot === 'capture';
+        if (snapshotPlanes) snapshotPlanes.classList.toggle('is-captured', capture);
+        if (snapshotState) snapshotState.textContent = capture ? 'CAPTURED / KEY VERIFIED' : 'RESTORED / T+0';
+        for (const item of snapshotButtons) item.classList.toggle('is-on', item === button);
+      });
+    }
+
+    // 用户态卡带：点击或方向键切换，插槽同步更新。
+    const cartridges = Array.from(document.querySelectorAll<HTMLButtonElement>('.cartridge'));
+    const slotName = document.querySelector<HTMLElement>('[data-slot-name]');
+    const slotMemory = document.querySelector<HTMLElement>('[data-slot-memory]');
+    const slotMarker = document.querySelector<HTMLElement>('[data-slot-marker]');
+    const slotDetail = document.querySelector<HTMLElement>('[data-slot-detail]');
+    const guestCommand = document.querySelector<HTMLElement>('#guest-command');
+    const chooseGuest = (cartridge: HTMLButtonElement) => {
+      for (const item of cartridges) {
+        const active = item === cartridge;
+        item.setAttribute('aria-checked', String(active));
+        item.tabIndex = active ? 0 : -1;
+      }
+      if (slotName) slotName.textContent = cartridge.dataset.guestName ?? '';
+      if (slotMemory) slotMemory.textContent = cartridge.dataset.guestMemory ?? '';
+      if (slotMarker) slotMarker.textContent = cartridge.dataset.guestMarker ?? '';
+      if (slotDetail) slotDetail.textContent = cartridge.dataset.guestDetail ?? '';
+      if (guestCommand) guestCommand.textContent = cartridge.dataset.guestCommand ?? '';
+    };
+    cartridges.forEach((cartridge, index) => {
+      cartridge.addEventListener('click', () => chooseGuest(cartridge));
+      cartridge.addEventListener('keydown', (event) => {
+        if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
+        event.preventDefault();
+        const direction = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : -1;
+        const next = (index + direction + cartridges.length) % cartridges.length;
+        cartridges[next].focus();
+        chooseGuest(cartridges[next]);
+      });
+    });
+
+    // 客户机程序 pinout：悬停或聚焦时更新右侧读数。
+    const pins = Array.from(document.querySelectorAll<HTMLButtonElement>('.pin'));
+    const binaryName = document.querySelector<HTMLElement>('.chip-readout [data-binary-name]');
+    const binaryDesc = document.querySelector<HTMLElement>('.chip-readout [data-binary-desc]');
+    const binaryLabel = document.querySelector<HTMLElement>('.chip-readout [data-binary-index-label]');
+    const selectPin = (pin: HTMLButtonElement) => {
+      for (const item of pins) item.classList.toggle('is-active', item === pin);
+      if (binaryName) binaryName.textContent = pin.dataset.binaryName ?? '';
+      if (binaryDesc) binaryDesc.textContent = pin.dataset.binaryDesc ?? '';
+      if (binaryLabel) {
+        const index = Number(pin.dataset.binaryIndex ?? 0) + 1;
+        binaryLabel.textContent = `${String(index).padStart(2, '0')} / 10 · CLIENT CONTRACT`;
+      }
+    };
+    for (const pin of pins) {
+      pin.addEventListener('mouseenter', () => selectPin(pin));
+      pin.addEventListener('focus', () => selectPin(pin));
+      pin.addEventListener('click', () => selectPin(pin));
     }
   </script>
 </Base>

@@ -1,5 +1,5 @@
 ---
-// 404：保持纸墨系统，给出回到首页与文档的路径。
+// 404：保持仪器系统，给出回到首页与文档的路径。
 import Base from '../layouts/Base.astro';
 import TopRow from '../components/TopRow.astro';
 import { withBase } from '../lib/site';
@@ -7,7 +7,7 @@ import { withBase } from '../lib/site';
 
 <Base
   title="页面未找到 · NVX"
-  description="这个地址没有对应的页面。返回 NVX 首页，或继续查看文档。"
+  description="这个地址没有对应的页面。返回 NVX 首页，或继续查看系统手册。"
   noindex
 >
   <TopRow current="none" />
@@ -15,11 +15,11 @@ import { withBase } from '../lib/site';
     <div class="not-found">
       <div class="not-found-main">
         <p class="not-found-code">ERROR 404 / PAGE NOT FOUND</p>
-        <h1>这一页不在这台机器里。</h1>
-        <p>地址可能拼写有误，或页面已经移动。回到首页，或从文档目录重新进入。</p>
+        <h1><span>这一页</span><span class="not-found-accent">不在这台机器里。</span></h1>
+        <p>地址可能拼写有误，或页面已经移动。回到首页，或从手册目录重新进入。</p>
         <div class="hero-actions">
           <a class="button button--solid" href={withBase('/')}>返回首页</a>
-          <a class="text-link" href={withBase('/docs/')}>文档目录</a>
+          <a class="text-link" href={withBase('/docs/')}>手册目录</a>
         </div>
       </div>
       <div class="not-found-side">

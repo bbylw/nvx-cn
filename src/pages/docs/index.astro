@@ -12,8 +12,8 @@ const headings = [
 ---
 
 <DocsLayout
-  title="文档"
-  description="NVX 的使用、开发与客户机文档：从宿主准备、构建和运行，到库、架构、快照与交付。"
+  title="系统手册"
+  description="NVX 的使用、开发与客户机手册：从宿主准备、构建和运行，到库、架构、快照与交付。"
   headings={headings}
   isHome={true}
 >
@@ -30,20 +30,20 @@ const headings = [
     </p>
   </section>
 
-  <div class="docs-intro-grid">
-    <div class="docs-intro-cell">
+  <div class="docs-home-grid">
+    <div class="docs-home-cell">
       <p class="eyebrow">隔离边界</p>
       <p>KVM、MSHV 或 WHP 提供硬件虚拟化，而不是容器命名空间或共享内核配额。</p>
     </div>
-    <div class="docs-intro-cell">
+    <div class="docs-home-cell">
       <p class="eyebrow">启动目标</p>
       <p>直接内核启动，客户机就绪后进入受监管的工作负载；十个静态程序写在每个镜像的 <code>/sbin</code>。</p>
     </div>
-    <div class="docs-intro-cell">
+    <div class="docs-home-cell">
       <p class="eyebrow">库的边界</p>
       <p><code>nvx</code> 不保存持久状态，不运行工作负载，也不构建客户机空间；调用方保留自己的状态与策略。</p>
     </div>
-    <div class="docs-intro-cell">
+    <div class="docs-home-cell">
       <p class="eyebrow">交付形态</p>
       <p>预构建发布包、从源码构建，以及通过 <code>nvx</code> crate 直接驱动冷启动、快照、恢复与重新附着。</p>
     </div>
@@ -74,7 +74,7 @@ root@nvx:~# <span class="docs-cursor">_</span></code></pre>
 
   <section id="paths">
     <h2>按角色阅读</h2>
-    <p>第一次接触 NVX，按下面的顺序读最省时间；已经熟悉系统的话，可以直接进入库、架构或交付文档。</p>
+    <p>第一次接触 NVX，按下面的顺序读最省时间；已经熟悉系统的话，可以直接进入库、架构或交付主题。</p>
     <div class="docs-preview" style="margin-top: 24px;">
       <div class="docs-column">
         <p class="docs-column-head"><span>第一次运行</span><b>04</b></p>
@@ -116,7 +116,7 @@ root@nvx:~# <span class="docs-cursor">_</span></code></pre>
       <a href={withBase('/docs/case-matrix/')}>用例矩阵</a>。
     </p>
     <p>
-      所有命令、选项和 API 名称保持实现中的英文原样；文档中的代码块可以直接复制。
+      所有命令、选项和 API 名称保持实现中的英文原样；手册中的代码块可以直接复制。
     </p>
   </section>
 </DocsLayout>

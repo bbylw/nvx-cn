@@ -1,7 +1,7 @@
 ---
-// 文档侧栏与移动端目录共用的导航。
+// 文档侧栏与移动端目录共用：按使用、开发、客户机三卷编排的仪器索引。
 import type { DocEntry, DocGroup } from '../lib/docs';
-import { docHref, groupLabels, groupOrder, groupNotes } from '../lib/docs';
+import { docHref, groupLabels, groupOrder } from '../lib/docs';
 import { withBase } from '../lib/site';
 
 interface Props {
@@ -11,38 +11,30 @@ interface Props {
   showNotes?: boolean;
 }
 
-const { groups, activeId, isHome = false, showNotes = false } = Astro.props;
+const { groups, activeId, isHome = false } = Astro.props;
 const total = groupOrder.reduce((count, group) => count + groups[group].length, 0);
 ---
 
-<nav class="docs-nav" aria-label="文档导航">
-  <a
-    href={withBase('/docs/')}
-    class="docs-nav-home"
-    aria-current={isHome ? 'page' : undefined}
-  >
-    <span>文档首页</span>
-    <span>{String(total).padStart(2, '0')} 篇</span>
+<nav class="manual-nav" aria-label="文档导航">
+  <a href={withBase('/docs/')} class="manual-nav-home" aria-current={isHome ? 'page' : undefined}>
+    <span>MANUAL / INDEX</span>
+    <span>{String(total).padStart(2, '0')}</span>
   </a>
 
   {
-    groupOrder.map((group) => {
+    groupOrder.map((group, groupIndex) => {
       const entries = groups[group];
       if (entries.length === 0) return null;
       return (
-        <div class="docs-nav-group">
-          <p class="docs-nav-label">
-            <span>{groupLabels[group]}</span>
+        <div class="manual-nav-group">
+          <p class="manual-nav-label">
+            <span>0{groupIndex + 1} / {groupLabels[group]}</span>
             <span>{String(entries.length).padStart(2, '0')}</span>
           </p>
-          {showNotes && <p class="docs-nav-note">{groupNotes[group]}</p>}
           <ul>
             {entries.map((entry) => (
               <li>
-                <a
-                  href={docHref(entry)}
-                  aria-current={entry.id === activeId ? 'page' : undefined}
-                >
+                <a href={docHref(entry)} aria-current={entry.id === activeId ? 'page' : undefined}>
                   <span>{String(entry.data.order).padStart(2, '0')}</span>
                   <span>{entry.data.title}</span>
                 </a>
@@ -54,5 +46,5 @@ const total = groupOrder.reduce((count, group) => count + groups[group].length, 
     })
   }
 
-  <p class="docs-nav-foot">NVX 文档 · {total} 篇</p>
+  <p class="manual-nav-foot">NVX / {total} ENTRIES<br />STATIC MANUAL · NO TRACKING</p>
 </nav>
